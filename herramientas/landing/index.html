@@ -11,14 +11,23 @@
     .colores { display: flex; gap: 1rem; flex-wrap: wrap; }
     .colores label { flex: 1; min-width: 8rem; }
     input[type="color"] { height: 2.6rem; padding: 0.2rem; }
-    iframe { width: 100%; height: 760px; border: 0; border-radius: 10px; background: #0c1117; }
+    iframe { width: 100%; height: 820px; border: 0; border-radius: 10px; background: #0c1117; }
+    .disenos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-top: 0.8rem; border: 0; padding: 0; }
+    .disenos label {
+      display: block; margin: 0; padding: 0.7rem 0.65rem; border-radius: 10px;
+      border: 1px solid var(--line); background: #0c1117; cursor: pointer;
+    }
+    .disenos input { width: auto; margin-right: 0.35rem; }
+    .disenos b { display: block; color: var(--amber); font: 600 0.86rem/1.3 "IBM Plex Mono", ui-monospace, monospace; }
+    .disenos span { color: var(--muted); font-size: 0.82rem; }
+    @media (max-width: 700px) { .disenos { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
   <div class="wrap">
     <a class="vuelta" href="../../">← perfil.ts</a>
     <h1>Landing corporativa</h1>
-    <p class="que">La persona pone su nombre, una frase, tres servicios y tres colores, y elige el efecto de la lista. Servicios abre, dentro de la página, este mismo generador.</p>
+    <p class="que">Elige el diseño aquí. El HTML que se descarga es ya esa página, sin controles dentro.</p>
     <form id="formulario">
       <label for="nombre">Empresa</label>
       <input id="nombre" value="InfoTelecom Cloud">
@@ -53,14 +62,11 @@
       </div>
       <label for="email">Correo</label>
       <input id="email" value="dcuevasc93@gmail.com">
-      <label for="efecto">Efecto</label>
-      <select id="efecto">
-        <option value="aurora">Aurora</option>
-        <option value="rejilla">Rejilla</option>
-        <option value="orbita">Órbita</option>
-        <option value="pulso">Pulso</option>
-        <option value="calma">Calma</option>
-      </select>
+      <fieldset class="disenos">
+        <label><input type="radio" name="diseno" value="marea" checked><b>Marea</b><span>Portada a pantalla completa, luz que se mueve y tarjetas de cristal.</span></label>
+        <label><input type="radio" name="diseno" value="cartel"><b>Cartel</b><span>Mitad color, mitad lista. La inicial ocupa el fondo.</span></label>
+        <label><input type="radio" name="diseno" value="revista"><b>Revista</b><span>Titular enorme, filete de color y una banda de contacto.</span></label>
+      </fieldset>
       <label for="boton">Texto del botón</label>
       <input id="boton" value="Escribir">
       <div class="colores">
@@ -73,7 +79,7 @@
     </form>
     <div class="resultado"><iframe id="vista" title="Vista previa de la landing"></iframe></div>
   </div>
-  <script src="landing.js"></script>
+  <script src="landing.js?v=3"></script>
   <script>
     let ultimo = "";
     function leer() {
@@ -88,7 +94,7 @@
         fondo: document.getElementById("fondo").value,
         tinta: document.getElementById("tinta").value,
         acento: document.getElementById("acento").value,
-        efecto: document.getElementById("efecto").value,
+        diseno: (document.querySelector('input[name="diseno"]:checked') || {}).value,
         servicios: [1, 2, 3].map((n) => ({
           titulo: document.getElementById("s" + n).value,
           linea: document.getElementById("s" + n + "b").value,
@@ -107,6 +113,7 @@
       document.getElementById("vista").srcdoc = dato.html;
     }
     document.getElementById("formulario").addEventListener("submit", pintar);
+    document.querySelectorAll('input[name="diseno"]').forEach((campo) => campo.addEventListener("change", pintar));
     document.getElementById("bajar").addEventListener("click", () => {
       if (!ultimo) pintar();
       if (!ultimo) return;

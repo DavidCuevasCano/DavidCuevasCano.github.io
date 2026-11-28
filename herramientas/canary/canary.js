@@ -19,7 +19,24 @@ function escaparCanario(texto) {
 }
 
 function vacioCanario(error) {
-  return { error, texto: "", aviso: "", peticion: "", servidor: "", parametros: [], pasos: [], archivo: "" };
+  return { error, texto: "", aviso: "", peticion: "", servidor: "", parametros: [], pasos: [], archivo: "", descarga: "" };
+}
+
+function hojaCanario(url, token, lugar, peticion, pasos) {
+  return [
+    "Tu trampa",
+    url,
+    "",
+    "Código que tienes que buscar en el log: " + token,
+    "Dónde lo dejas: " + lugar,
+    "",
+    "Qué hacer",
+    ...pasos.map((paso, indice) => `${indice + 1}. ${paso.titulo}. ${paso.texto}`),
+    "",
+    "Así llega la visita a tu servidor",
+    peticion,
+    "",
+  ].join("\n");
 }
 
 function etiquetaCanario(texto) {
@@ -65,17 +82,18 @@ function generarCanario(datos) {
   const prueba = `Ábrelo tú una vez, con el log a la vista. Tiene que aparecer el id ${token}. Si no aparece, esa dirección no está escuchando o estás mirando otro log.`;
   const lectura = "Cuando salte de verdad, quédate con la hora y con la IP que tu servidor ya anota en esa línea. lugar dice qué copia fue.";
 
+  let pieza = null;
   if (tipo === "enlace") {
-    return {
+    pieza = {
       error: "",
       aviso,
       texto: url,
       peticion,
       servidor: "Responde 204 o una página en blanco. Con el access log basta. No hace falta guardar nada más.",
       parametros,
-      archivo: "",
+      archivo: "instrucciones.txt",
       pasos: [
-        { titulo: "Deja la ruta escuchando", texto: `En ${destino.origin}${destino.pathname} el servidor tiene que anotar cada GET. La línea que buscarás es la de arriba, con ${parametro}=${token} y lugar=${lugar}.` },
+        { titulo: "Mira el registro", texto: `En ${destino.origin}${destino.pathname} tu servidor tiene que anotar cada visita. Busca ${token}.` },
         { titulo: "Prueba el aviso", texto: prueba },
         { titulo: "Coloca el enlace", texto: "Déjalo solo donde no debería entrar nadie: un documento interno, una carpeta compartida o un correo de señuelo. No lo publiques." },
         { titulo: "Lee el salto", texto: lectura },
@@ -83,14 +101,14 @@ function generarCanario(datos) {
     };
   }
   if (tipo === "pixel") {
-    return {
+    pieza = {
       error: "",
       aviso,
       texto: `<img src="${escaparCanario(url)}" alt="" width="1" height="1">`,
       peticion,
       servidor: "Responde 204 o un gif de un píxel. Si respondes con un error, quien abra la página verá una imagen rota.",
       parametros,
-      archivo: "",
+      archivo: "prueba-pixel.html",
       pasos: [
         { titulo: "Prepara la respuesta", texto: "La petición sale sola cuando un navegador pinta la imagen. No hace falta un clic. Tu servidor debe contestar sin cuerpo visible." },
         { titulo: "Prueba el aviso", texto: `Pega la etiqueta en un HTML local, ábrelo y busca ${token} en el log.` },
@@ -100,7 +118,7 @@ function generarCanario(datos) {
     };
   }
   if (tipo === "fichero") {
-    return {
+    pieza = {
       error: "",
       aviso,
       texto: [
@@ -124,7 +142,7 @@ function generarCanario(datos) {
     };
   }
   if (tipo === "documento") {
-    return {
+    pieza = {
       error: "",
       aviso,
       texto: `<!DOCTYPE html>
@@ -152,5 +170,26 @@ function generarCanario(datos) {
       ],
     };
   }
-  return vacioCanario("El tipo tiene que ser enlace, pixel, fichero o documento.");
+  if (!pieza) return vacioCanario("El tipo tiene que ser enlace, pixel, fichero o documento.");
+  return cerrarCanario(pieza, token, lugar);
+}
+
+function cerrarCanario(pieza, token, lugar) {
+  if (pieza.error) return pieza;
+  if (pieza.archivo === "prueba-pixel.html") {
+    pieza.descarga = `<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><title>Prueba</title></head>
+<body>
+  <p>Si al abrir esto tu log muestra el código, la trampa funciona.</p>
+  ${pieza.texto}
+</body>
+</html>
+`;
+  } else if (pieza.archivo === "instrucciones.txt") {
+    pieza.descarga = hojaCanario(pieza.texto, token, lugar, pieza.peticion, pieza.pasos);
+  } else {
+    pieza.descarga = pieza.texto;
+  }
+  return pieza;
 }

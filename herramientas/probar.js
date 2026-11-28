@@ -170,20 +170,20 @@ assert.ok(pagina.html.includes("Casa &lt;script&gt;"));
 assert.ok(!pagina.html.includes("<script>"));
 assert.ok(pagina.html.includes("mailto:hola%40ejemplo.test"));
 assert.ok(pagina.html.includes("--acento: #e2a23b"));
-assert.ok(pagina.html.includes('class="sello"'));
+assert.ok(pagina.html.includes('class="marea"'));
 assert.ok(pagina.html.includes(">01<"));
-assert.ok(pagina.html.includes('id="fx-aurora" checked'));
-assert.ok(pagina.html.includes('for="abrir-taller">Servicios</label>'));
-assert.ok(pagina.html.includes('src="https://davidcuevascano.github.io/herramientas/landing/"'));
-const conRejilla = generarLanding({
+assert.ok(!pagina.html.includes("fx-aurora"));
+assert.ok(!pagina.html.includes("abrir-taller"));
+const cartel = generarLanding({
   nombre: "Casa",
   fondo: "#102033",
   tinta: "#f6f1e7",
   acento: "#e2a23b",
-  efecto: "rejilla",
+  diseno: "cartel",
+  servicios: [{ titulo: "Voz", linea: "Extensiones" }],
 });
-assert.ok(conRejilla.html.includes('id="fx-rejilla" checked'));
-assert.ok(!conRejilla.html.includes('id="fx-aurora" checked'));
+assert.ok(cartel.html.includes('class="cartel"'));
+assert.ok(!cartel.html.includes('class="marea"'));
 assert.ok(generarLanding({ nombre: "", fondo: "#000000", tinta: "#ffffff", acento: "#ff0000" }).error);
 assert.ok(generarLanding({ nombre: "A", fondo: "rojo", tinta: "#ffffff", acento: "#ff0000" }).error);
 
@@ -252,6 +252,9 @@ const canario = generarCanario({
 });
 assert.strictEqual(canario.error, "");
 assert.ok(canario.texto.startsWith("https://ejemplo.test/aviso?id="));
+assert.strictEqual(canario.archivo, "instrucciones.txt");
+assert.ok(canario.descarga.includes(canario.texto));
+assert.ok(canario.descarga.includes("Qué hacer"));
 assert.ok(canario.texto.includes("lugar="));
 assert.ok(canario.peticion.startsWith("GET /aviso?id="));
 assert.strictEqual(canario.pasos.length, 4);

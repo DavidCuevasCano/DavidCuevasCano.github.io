@@ -71,7 +71,7 @@
   },
   {
     "nombre": "Canary token",
-    "resumen": "Arma el señuelo, la petición del log y los pasos para colocarlo.",
+    "resumen": "Una trampa para un sitio privado. Si alguien la abre, tu servidor lo anota.",
     "href": "herramientas/canary/"
   },
   {
