@@ -55,11 +55,16 @@ label {
 input, select, textarea {
   width: 100%;
   padding: 0.55rem 0.7rem;
-  color: var(--ink);
+  color: #e8eef6;
+  -webkit-text-fill-color: #e8eef6;
   background: #0c1117;
   border: 1px solid var(--line);
   border-radius: 8px;
   font: 400 0.95rem/1.4 "IBM Plex Mono", ui-monospace, monospace;
+}
+select option {
+  color: #e8eef6;
+  background: #161d27;
 }
 textarea { min-height: 14rem; resize: vertical; }
 .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
