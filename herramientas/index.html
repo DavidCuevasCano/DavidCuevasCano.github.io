@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Herramientas · David Cuevas Cano</title>
+  <meta name="description" content="Herramientas de MikroTik, revisión y desarrollo. Se usan en el navegador.">
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500,600|ibm-plex-sans:400,500,600" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07090d;
+      --panel: #10151c;
+      --panel-2: #161d27;
+      --line: #2a3442;
+      --ink: #e8eef6;
+      --muted: #8b9bb0;
+      --amber: #f0c674;
+      --green: #9ece6a;
+      --blue: #7aa2f7;
+      --cyan: #7dcfff;
+      --comment: #6b7c93;
+      --pink: #f7768e;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(900px 420px at 10% -10%, rgba(122, 162, 247, 0.16), transparent 60%),
+        radial-gradient(700px 380px at 100% 0%, rgba(240, 198, 116, 0.08), transparent 55%),
+        var(--bg);
+    }
+    a { color: var(--blue); }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 1.4rem 1rem 3rem; }
+    .vuelta {
+      color: var(--comment);
+      font: 500 0.85rem/1 "IBM Plex Mono", ui-monospace, monospace;
+      text-decoration: none;
+    }
+    .vuelta:hover { color: var(--amber); }
+    h1 {
+      margin: 0.7rem 0 0;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      color: var(--amber);
+    }
+    .que { max-width: 42rem; margin: 0.7rem 0 0; color: #d5deea; }
+    .busca {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: grid;
+      gap: 0.35rem;
+      margin-top: 1.1rem;
+      padding: 0.7rem 0 0.8rem;
+      background: linear-gradient(#07090d, #07090d 78%, rgba(7, 9, 13, 0));
+    }
+    label {
+      color: var(--cyan);
+      font: 600 0.75rem/1.2 "IBM Plex Mono", ui-monospace, monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    input[type="search"] {
+      width: 100%;
+      padding: 0.7rem 0.8rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      color: var(--ink);
+      font: 500 1rem/1.3 "IBM Plex Sans", sans-serif;
+    }
+    input[type="search"]:focus { outline: 2px solid var(--blue); border-color: transparent; }
+    .cuenta {
+      margin: 0.35rem 0 0;
+      color: var(--comment);
+      font: 400 0.86rem/1.4 "IBM Plex Mono", ui-monospace, monospace;
+    }
+    .saltos { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.8rem 0 0.2rem; }
+    .saltos a {
+      padding: 0.28rem 0.6rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #0c1117;
+      color: var(--cyan);
+      font: 500 0.82rem/1.3 "IBM Plex Mono", ui-monospace, monospace;
+      text-decoration: none;
+    }
+    .saltos a:hover { border-color: var(--blue); color: var(--ink); }
+    .bloque { scroll-margin-top: 5.5rem; }
+    h2 {
+      margin: 1.5rem 0 0.35rem;
+      color: var(--cyan);
+      font: 600 0.78rem/1.2 "IBM Plex Mono", ui-monospace, monospace;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .nota { margin: 0 0 0.7rem; max-width: 42rem; color: var(--muted); }
+    .tarjetas {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr));
+      gap: 0.55rem;
+    }
+    .tarjeta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+      min-width: 0;
+      padding: 0.75rem 0.8rem 0.8rem;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: inherit;
+      text-decoration: none;
+    }
+    .tarjeta:hover, .tarjeta:focus-visible { border-color: var(--amber); background: var(--panel-2); }
+    .tarjeta strong {
+      color: var(--amber);
+      font: 600 0.95rem/1.25 "IBM Plex Mono", ui-monospace, monospace;
+    }
+    .tarjeta span { color: #d5deea; font-size: 0.92rem; line-height: 1.4; }
+    .tarjeta em {
+      color: var(--comment);
+      font: 400 0.78rem/1.3 "IBM Plex Mono", ui-monospace, monospace;
+      font-style: normal;
+    }
+    .vacio { margin: 1rem 0 0; color: var(--comment); font-family: "IBM Plex Mono", ui-monospace, monospace; }
+    [hidden] { display: none !important; }
+    @media (max-width: 800px) {
+      .tarjetas { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../">← perfil.ts</a>
+    <h1>herramientas/</h1>
+    <p class="que">Tres bloques separados. Cada ficha abre la herramienta. Lo de RouterOS se revisa antes de pegarlo, y el resto se queda en el navegador.</p>
+    <form class="busca" id="formulario">
+      <label for="busca">Buscar</label>
+      <input id="busca" type="search" placeholder="firewall, sip, json" autocomplete="off">
+      <p class="cuenta" id="cuenta"></p>
+    </form>
+    <nav class="saltos" id="saltos" aria-label="Secciones"></nav>
+    <div id="lista">
+      <p class="vacio">// la carpeta está vacía</p>
+    </div>
+  </div>
+  <script>
+    const NOTAS = {
+      MikroTik: "Esqueletos y lecturas de RouterOS v7. El router no cambia: se revisan antes de pegarlos.",
+      "Revisión": "Se pega un texto y se marca lo que falta. Esta página no consulta nada fuera.",
+      Desarrollo: "Chuletas y conversiones. El resultado se queda en el navegador.",
+    };
+    const lista = document.getElementById("lista");
+    const saltos = document.getElementById("saltos");
+    const cuenta = document.getElementById("cuenta");
+    const busca = document.getElementById("busca");
+    function ancla(nombre) {
+      return String(nombre || "seccion").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    }
+    function carpeta(href) {
+      const limpia = String(href || "").replace(/^\/+|\/+$/g, "");
+      const trozos = limpia.split("/");
+      return trozos[trozos.length - 1] ? `${trozos[trozos.length - 1]}/` : "";
+    }
+    function destino(href) {
+      const limpia = String(href || "").replace(/^\//, "");
+      return limpia.startsWith("herramientas/") ? limpia.slice("herramientas/".length) : limpia;
+    }
+    let fichas = [];
+    function aplicar() {
+      const consulta = busca.value.trim().toLowerCase();
+      let visibles = 0;
+      for (const ficha of fichas) {
+        const casa = !consulta || ficha.dataset.busca.includes(consulta);
+        ficha.hidden = !casa;
+        if (casa) visibles += 1;
+      }
+      for (const bloque of lista.querySelectorAll(".bloque")) {
+        bloque.hidden = !bloque.querySelector(".tarjeta:not([hidden])");
+      }
+      const total = fichas.length;
+      cuenta.textContent = consulta ? `${visibles} de ${total}` : `${total} herramientas`;
+    }
+    fetch("catalogo.json", { cache: "no-store" })
+      .then((respuesta) => respuesta.json())
+      .then((datos) => {
+        const secciones = Array.isArray(datos)
+          ? [{ nombre: "Herramientas", herramientas: datos }]
+          : datos && Array.isArray(datos.secciones) ? datos.secciones : [];
+        const utiles = secciones.filter((seccion) => seccion && Array.isArray(seccion.herramientas) && seccion.herramientas.length);
+        if (!utiles.length) return;
+        lista.replaceChildren();
+        saltos.replaceChildren();
+        fichas = [];
+        for (const seccion of utiles) {
+          const id = ancla(seccion.nombre);
+          const salto = document.createElement("a");
+          salto.href = `#${id}`;
+          salto.textContent = seccion.nombre || "Herramientas";
+          saltos.append(salto);
+          const bloque = document.createElement("section");
+          bloque.className = "bloque";
+          bloque.id = id;
+          const titulo = document.createElement("h2");
+          titulo.textContent = seccion.nombre || "Herramientas";
+          const nota = document.createElement("p");
+          nota.className = "nota";
+          nota.textContent = NOTAS[seccion.nombre] || "";
+          const rejilla = document.createElement("div");
+          rejilla.className = "tarjetas";
+          for (const herramienta of seccion.herramientas) {
+            if (!herramienta || typeof herramienta.nombre !== "string") continue;
+            const ficha = document.createElement("a");
+            ficha.className = "tarjeta";
+            ficha.href = destino(herramienta.href);
+            ficha.dataset.busca = `${herramienta.nombre} ${herramienta.resumen || ""} ${carpeta(herramienta.href)}`.toLowerCase();
+            const nombre = document.createElement("strong");
+            nombre.textContent = herramienta.nombre;
+            ficha.append(nombre);
+            if (herramienta.resumen) {
+              const linea = document.createElement("span");
+              linea.textContent = herramienta.resumen;
+              ficha.append(linea);
+            }
+            const ruta = document.createElement("em");
+            ruta.textContent = carpeta(herramienta.href);
+            ficha.append(ruta);
+            rejilla.append(ficha);
+            fichas.push(ficha);
+          }
+          bloque.append(titulo, nota, rejilla);
+          lista.append(bloque);
+        }
+        aplicar();
+      })
+      .catch(() => {});
+    busca.addEventListener("input", aplicar);
+    document.getElementById("formulario").addEventListener("submit", (evento) => evento.preventDefault());
+  </script>
+</body>
+</html>

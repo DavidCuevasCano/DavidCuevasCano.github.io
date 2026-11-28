@@ -764,6 +764,14 @@ assert.ok(env.texto.includes("TOKEN=OCULTO"));
 assert.ok(env.texto.includes("# local"));
 assert.ok(!env.texto.includes("cambia-esto"));
 
+const portada = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+assert.ok(portada.includes('href="herramientas/"'));
+assert.ok(!portada.includes("tarjetaHerramienta"));
+const indice = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+assert.ok(indice.includes("catalogo.json"));
+assert.ok(indice.includes("Esqueletos y lecturas de RouterOS v7"));
+assert.ok(indice.includes('id="busca"'));
+
 const catalogo = JSON.parse(fs.readFileSync(path.join(__dirname, "catalogo.json"), "utf8"));
 assert.deepStrictEqual(catalogo.secciones.map((seccion) => seccion.nombre), ["MikroTik", "Revisión", "Desarrollo"]);
 for (const seccion of catalogo.secciones) {

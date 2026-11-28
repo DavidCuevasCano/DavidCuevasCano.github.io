@@ -207,14 +207,6 @@
       font-size: 0.84rem;
       line-height: 1.35;
     }
-    .seccion-herramientas {
-      margin: 1.15rem 0 0.45rem;
-      color: var(--cyan);
-      font: 600 0.78rem/1.2 "IBM Plex Mono", ui-monospace, monospace;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-    }
-    .bloque-herramientas:first-child .seccion-herramientas { margin-top: 0.2rem; }
     .clave { color: var(--blue); font-family: "IBM Plex Mono", ui-monospace, monospace; }
     .status {
       display: flex;
@@ -253,7 +245,7 @@
         <nav>
           <a href="#perfil"><span class="ext">ts</span><span>perfil.ts</span></a>
           <a href="#experiencia"><span class="ext">ts</span><span>experiencia.ts</span></a>
-          <a href="#herramientas"><span class="ext">dir</span><span>herramientas/</span></a>
+          <a href="herramientas/"><span class="ext">dir</span><span>herramientas/</span></a>
           <a href="#certificaciones"><span class="ext">json</span><span>certs.json</span></a>
           <a href="#formacion"><span class="ext">md</span><span>formacion.md</span></a>
         </nav>
@@ -281,7 +273,9 @@
           </header>
 
           <h2 id="herramientas"><span>ls</span> herramientas/</h2>
-          <div id="lista-herramientas">
+          <p class="lead">Van en su página, en tres bloques: MikroTik, revisión y desarrollo.</p>
+          <p class="links"><a href="herramientas/">Abrir herramientas/</a></p>
+          <div class="tarjetas" id="lista-herramientas">
             <p class="vacio">// la carpeta está vacía</p>
           </div>
 
@@ -363,19 +357,8 @@
   </div>
   <script>
     const lista = document.getElementById("lista-herramientas");
-    function tarjetaHerramienta(herramienta) {
-      const ficha = document.createElement("a");
-      ficha.className = "tarjeta";
-      ficha.href = herramienta.href || "#";
-      const titulo = document.createElement("strong");
-      titulo.textContent = herramienta.nombre;
-      ficha.append(titulo);
-      if (herramienta.resumen) {
-        const linea = document.createElement("span");
-        linea.textContent = herramienta.resumen;
-        ficha.append(linea);
-      }
-      return ficha;
+    function ancla(nombre) {
+      return String(nombre || "seccion").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     }
     fetch("herramientas/catalogo.json", { cache: "no-store" })
       .then((respuesta) => respuesta.json())
@@ -387,19 +370,16 @@
         if (!utiles.length) return;
         lista.replaceChildren();
         for (const seccion of utiles) {
-          const bloque = document.createElement("section");
-          bloque.className = "bloque-herramientas";
-          const titulo = document.createElement("p");
-          titulo.className = "seccion-herramientas";
+          const ficha = document.createElement("a");
+          ficha.className = "tarjeta";
+          ficha.href = `herramientas/#${ancla(seccion.nombre)}`;
+          const titulo = document.createElement("strong");
           titulo.textContent = seccion.nombre || "Herramientas";
-          const rejilla = document.createElement("div");
-          rejilla.className = "tarjetas";
-          for (const herramienta of seccion.herramientas) {
-            if (!herramienta || typeof herramienta.nombre !== "string") continue;
-            rejilla.append(tarjetaHerramienta(herramienta));
-          }
-          bloque.append(titulo, rejilla);
-          lista.append(bloque);
+          const linea = document.createElement("span");
+          const total = seccion.herramientas.length;
+          linea.textContent = `${total} ${total === 1 ? "herramienta" : "herramientas"}`;
+          ficha.append(titulo, linea);
+          lista.append(ficha);
         }
       })
       .catch(() => {});
