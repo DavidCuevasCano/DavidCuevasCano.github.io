@@ -52,6 +52,8 @@
       background: #0c1117;
       border-right: 1px solid var(--line);
       padding: 0.9rem 0.75rem 1.2rem;
+      min-width: 0;
+      overflow: hidden;
     }
     .side p {
       margin: 0 0 0.7rem;
@@ -61,17 +63,24 @@
     }
     .side a {
       display: flex;
-      gap: 0.55rem;
+      gap: 0.45rem;
       align-items: center;
+      min-width: 0;
+      max-width: 100%;
       margin: 0.15rem 0;
       padding: 0.45rem 0.55rem;
       border-radius: 8px;
       color: var(--ink);
       text-decoration: none;
-      font: 500 0.92rem/1.2 "IBM Plex Mono", ui-monospace, monospace;
+      font: 500 0.86rem/1.2 "IBM Plex Mono", ui-monospace, monospace;
+    }
+    .side a span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .side a:hover, .side a:focus-visible { background: var(--panel-2); color: var(--amber); }
-    .ext { color: var(--blue); width: 1.6rem; font-size: 0.72rem; }
+    .ext { color: var(--blue); flex: 0 0 2.1rem; font-size: 0.72rem; }
     .chrome {
       display: flex;
       align-items: center;
@@ -115,11 +124,12 @@
       display: inline-block;
       width: 0.55ch;
       height: 0.9em;
-      margin-left: 0.15rem;
+      margin-left: 0.45rem;
       background: var(--amber);
       vertical-align: -0.05em;
       animation: blink 1.05s steps(1) infinite;
     }
+    .vacio { margin: 0; color: var(--comment); font-family: "IBM Plex Mono", ui-monospace, monospace; }
     @keyframes blink { 50% { opacity: 0; } }
     .rol { margin: 0.55rem 0 0; font-size: 1.12rem; }
     .lugar { margin: 0.2rem 0 0; color: var(--muted); font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.92rem; }
@@ -203,10 +213,11 @@
       <aside class="side">
         <p>EXPLORADOR</p>
         <nav>
-          <a href="#perfil"><span class="ext">ts</span>perfil.ts</a>
-          <a href="#experiencia"><span class="ext">ts</span>experiencia.ts</a>
-          <a href="#certificaciones"><span class="ext">json</span>certificaciones.json</a>
-          <a href="#formacion"><span class="ext">md</span>formacion.md</a>
+          <a href="#perfil"><span class="ext">ts</span><span>perfil.ts</span></a>
+          <a href="#experiencia"><span class="ext">ts</span><span>experiencia.ts</span></a>
+          <a href="#herramientas"><span class="ext">dir</span><span>herramientas/</span></a>
+          <a href="#certificaciones"><span class="ext">json</span><span>certs.json</span></a>
+          <a href="#formacion"><span class="ext">md</span><span>formacion.md</span></a>
         </nav>
       </aside>
       <div class="main">
@@ -230,6 +241,13 @@
               <a href="https://tudespachodigital.com">tudespachodigital.com</a>
             </p>
           </header>
+
+          <h2 id="herramientas"><span>ls</span> herramientas/</h2>
+          <div id="lista-herramientas">
+            <article>
+              <p class="vacio">// la carpeta está vacía</p>
+            </article>
+          </div>
 
           <h2 id="experiencia"><span>export</span> experiencia</h2>
           <article class="ahora">
@@ -307,5 +325,33 @@
       </div>
     </div>
   </div>
+  <script>
+    const lista = document.getElementById("lista-herramientas");
+    fetch("herramientas/catalogo.json")
+      .then((respuesta) => respuesta.json())
+      .then((herramientas) => {
+        if (!Array.isArray(herramientas) || herramientas.length === 0) return;
+        lista.replaceChildren();
+        for (const herramienta of herramientas) {
+          if (!herramienta || typeof herramienta.nombre !== "string") continue;
+          const ficha = document.createElement("article");
+          ficha.className = "ahora";
+          const titulo = document.createElement("h3");
+          const enlace = document.createElement("a");
+          enlace.href = herramienta.href || "#";
+          enlace.textContent = herramienta.nombre;
+          titulo.append(enlace);
+          ficha.append(titulo);
+          if (herramienta.resumen) {
+            const linea = document.createElement("p");
+            linea.className = "cuando";
+            linea.textContent = herramienta.resumen;
+            ficha.append(linea);
+          }
+          lista.append(ficha);
+        }
+      })
+      .catch(() => {});
+  </script>
 </body>
 </html>
