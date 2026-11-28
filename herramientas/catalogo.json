@@ -54,7 +54,6 @@
         { "nombre": "Expresión regular", "resumen": "Un patrón y un texto. Marca lo que casa.", "href": "herramientas/regex/" },
         { "nombre": "JSON", "resumen": "Lo ordena si es válido y señala el primer fallo.", "href": "herramientas/json/" },
         { "nombre": "Cron", "resumen": "Traduce cinco campos a una frase.", "href": "herramientas/cron/" },
-        { "nombre": "Contraste", "resumen": "Dice si dos colores llegan al contraste AA.", "href": "herramientas/contraste/" },
         { "nombre": "Epoch", "resumen": "Pasa un unix o una fecha ISO a la hora de Madrid.", "href": "herramientas/epoch/" }
       ]
     }

@@ -48,7 +48,6 @@ cargar("compose/compose.js");
 cargar("regex/regex.js");
 cargar("json/json.js");
 cargar("cron/cron.js");
-cargar("contraste/contraste.js");
 cargar("epoch/epoch.js");
 
 const red = describirRed("192.168.88.1/24");
@@ -640,11 +639,6 @@ assert.ok(explicarCron("30 8 * * 1-5").texto.includes("08:30"));
 assert.ok(explicarCron("30 8 * * 1-5").texto.includes("lunes"));
 assert.ok(explicarCron("0 3 * * *").texto.startsWith("A las 03:00"));
 assert.ok(explicarCron("* * *").error);
-
-const claro = contrasteColor("#000000", "#ffffff");
-assert.ok(claro.ratio > 20);
-assert.ok(claro.aviso.includes("Pasa AA"));
-assert.ok(contrasteColor("#ffffff", "#eeeeee").aviso.includes("No llega"));
 
 const epoch = convertirEpoch("0");
 assert.strictEqual(epoch.segundos, 0);
