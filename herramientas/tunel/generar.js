@@ -70,7 +70,7 @@ function generarTunel(datos) {
     const usuario = nombreSeguro(datos.usuario, "enlace");
     return {
       error: "",
-      aviso: "L2TP sin IPsec viaja en claro. Antes de cruzar internet, envuélvelo con IPsec. La clave de abajo es un hueco, no una clave de verdad.",
+      aviso: "L2TP sin IPsec viaja en texto plano. Antes de conectar las sedes, securizalo con IPsec. La clave de abajo es para que pongas la tuya personalizada.",
       ladoA: [
         `# ${nombreA}, cliente. Esqueleto para revisar, no está aplicado.`,
         "/interface l2tp-client",
