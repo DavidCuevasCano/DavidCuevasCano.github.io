@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chuleta de Docker</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+  <style>
+    h2 {
+      margin: 1.6rem 0 0;
+      color: var(--comment);
+      font: 500 0.84rem/1 "IBM Plex Mono", ui-monospace, monospace;
+    }
+    .orden {
+      margin: 0.7rem 0 0;
+      padding: 0.75rem 0.85rem 0.85rem;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--blue);
+      border-radius: 10px;
+    }
+    .orden.peligro { border-left-color: var(--pink); }
+    .orden p { margin: 0; }
+    .orden pre {
+      margin: 0.45rem 0 0;
+      color: var(--green);
+    }
+    .nota {
+      margin-top: 0.4rem !important;
+      color: var(--comment);
+      font-size: 0.9rem;
+    }
+    .grupos {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.45rem;
+      margin-top: 0.7rem;
+    }
+    .grupos div {
+      padding: 0.6rem 0.7rem;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    .grupos b {
+      display: block;
+      color: var(--amber);
+      font: 600 0.86rem/1.3 "IBM Plex Mono", ui-monospace, monospace;
+    }
+    .grupos span { color: var(--muted); font-size: 0.88rem; }
+    .fuera { border-left: 3px solid var(--pink); }
+    @media (max-width: 700px) {
+      .grupos { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>Chuleta de Docker</h1>
+    <p class="que">La chuleta de imágenes, contenedores y redes, puesta al día en noviembre de 2026. El comando va como hay que escribirlo. Donde la hoja antigua se quedaba corta, la nota lo dice.</p>
+
+    <h2>imágenes</h2>
+    <article class="orden">
+      <p>Crea una imagen a partir del Dockerfile de este directorio.</p>
+      <pre>docker build -t myimage:1.0 .</pre>
+      <p class="nota">Faltaba el punto del final. Sin esa ruta, build no tiene contexto que leer. El fichero se llama Dockerfile, no DockerFile. Hoy ese build pasa por Buildx.</p>
+    </article>
+    <article class="orden">
+      <p>Lista las imágenes locales.</p>
+      <pre>docker image ls</pre>
+    </article>
+    <article class="orden">
+      <p>Borra una imagen.</p>
+      <pre>docker image rm imagen</pre>
+    </article>
+    <article class="orden">
+      <p>Baja una imagen de un registro.</p>
+      <pre>docker pull myimage:1.0</pre>
+    </article>
+    <article class="orden">
+      <p>Pone otro nombre a una imagen local.</p>
+      <pre>docker tag myimage:1.0 myrepo/myimage:2.0</pre>
+    </article>
+    <article class="orden">
+      <p>Entra en el registro y sube la imagen.</p>
+      <pre>docker login
+docker push myrepo/myimage:2.0</pre>
+      <p class="nota">login no estaba en la hoja. Sin él, el push a un registro privado se queda en la puerta.</p>
+    </article>
+
+    <h2>contenedores</h2>
+    <article class="orden">
+      <p>Arranca un contenedor con nombre.</p>
+      <pre>docker container run --name nombre imagen</pre>
+      <p class="nota">El guion era uno largo y faltaba la imagen al final. Para no quedarte pegado a la terminal, añade -d delante de --name.</p>
+    </article>
+    <article class="orden">
+      <p>El mismo arranque, publicando un puerto.</p>
+      <pre>docker container run --name nombre -p 5000:80 imagen</pre>
+      <p class="nota">5000 es el puerto del host y 80 el del contenedor. Entre el nombre y -p va un espacio.</p>
+    </article>
+    <article class="orden">
+      <p>Para un contenedor y le deja cerrar.</p>
+      <pre>docker container stop nombre</pre>
+    </article>
+    <article class="orden">
+      <p>Corta el proceso en seco.</p>
+      <pre>docker container kill nombre</pre>
+      <p class="nota">kill manda SIGKILL. stop es el cierre ordenado.</p>
+    </article>
+    <article class="orden">
+      <p>Lista los que están en marcha. Con -a, también los parados.</p>
+      <pre>docker container ls
+docker container ls -a</pre>
+    </article>
+    <article class="orden peligro">
+      <p>Borra todos los contenedores, parados y en marcha.</p>
+      <pre>docker container rm -f $(docker ps -aq)</pre>
+      <p class="nota">-f tira también de los que siguen corriendo. Para vaciar solo los parados: docker container prune</p>
+    </article>
+    <article class="orden">
+      <p>Las últimas 100 líneas del log.</p>
+      <pre>docker container logs --tail 100 nombre</pre>
+    </article>
+
+    <h2>redes</h2>
+    <article class="orden">
+      <p>Lista las redes.</p>
+      <pre>docker network ls</pre>
+    </article>
+
+    <h2>varios contenedores</h2>
+    <article class="orden">
+      <p>Levanta lo que haya en compose.yaml.</p>
+      <pre>docker compose up -d</pre>
+      <p class="nota">El comando partido, docker-compose, ya no se mantiene. El actual es docker compose, junto.</p>
+    </article>
+
+    <h2>grupos que siguen</h2>
+    <div class="grupos">
+      <div><b>builder</b><span>Builders de BuildKit.</span></div>
+      <div><b>buildx</b><span>El build de ahora. docker build lo usa por debajo.</span></div>
+      <div><b>compose</b><span>Aplicaciones de varios contenedores.</span></div>
+      <div><b>config</b><span>Configs de Swarm.</span></div>
+      <div><b>container</b><span>Contenedores.</span></div>
+      <div><b>context</b><span>A qué daemon apunta el cliente.</span></div>
+      <div><b>image</b><span>Imágenes.</span></div>
+      <div><b>network</b><span>Redes.</span></div>
+      <div><b>node</b><span>Nodos de un Swarm.</span></div>
+      <div><b>plugin</b><span>Plugins.</span></div>
+      <div><b>secret</b><span>Secretos de Swarm.</span></div>
+      <div><b>service</b><span>Servicios de Swarm.</span></div>
+      <div><b>stack</b><span>Stacks de Swarm.</span></div>
+      <div><b>swarm</b><span>El clúster Swarm.</span></div>
+      <div><b>system</b><span>Info, disco y prune.</span></div>
+      <div><b>volume</b><span>Volúmenes.</span></div>
+    </div>
+
+    <h2>grupos que ya no están</h2>
+    <div class="grupos">
+      <div class="fuera"><b>app</b><span>Docker App se archivó. Varios contenedores van con compose.</span></div>
+      <div class="fuera"><b>engine</b><span>No es un comando del CLI.</span></div>
+      <div class="fuera"><b>registry</b><span>No hay docker registry. Al registro se entra con login, pull y push.</span></div>
+      <div class="fuera"><b>trust</b><span>Salió del CLI en Docker 29. Content Trust cierra el 8 de diciembre de 2026.</span></div>
+    </div>
+  </div>
+</body>
+</html>

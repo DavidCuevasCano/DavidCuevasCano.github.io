@@ -70,6 +70,11 @@
     "href": "herramientas/diff/"
   },
   {
+    "nombre": "Chuleta de Docker",
+    "resumen": "Imágenes, contenedores y redes, con los comandos de la hoja antigua ya corregidos.",
+    "href": "herramientas/docker/"
+  },
+  {
     "nombre": "Landing corporativa",
     "resumen": "Arma una página de empresa con los colores y los datos que escriba quien la vaya a usar.",
     "href": "herramientas/landing/"
