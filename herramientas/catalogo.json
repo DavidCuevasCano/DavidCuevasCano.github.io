@@ -81,7 +81,7 @@
   },
   {
     "nombre": "Landing corporativa",
-    "resumen": "Arma una página de empresa con los colores y los datos que escriba quien la vaya a usar.",
+    "resumen": "Página de empresa. El diseño y la animación se eligen aquí y quedan en el HTML.",
     "href": "herramientas/landing/"
   }
 ]

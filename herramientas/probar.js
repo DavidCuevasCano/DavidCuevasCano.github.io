@@ -170,10 +170,37 @@ assert.ok(pagina.html.includes("Casa &lt;script&gt;"));
 assert.ok(!pagina.html.includes("<script>"));
 assert.ok(pagina.html.includes("mailto:hola%40ejemplo.test"));
 assert.ok(pagina.html.includes("--acento: #e2a23b"));
-assert.ok(pagina.html.includes('class="marea"'));
+assert.ok(pagina.html.includes('class="marea anim-deriva"'));
 assert.ok(pagina.html.includes(">01<"));
+assert.ok(pagina.html.includes("@keyframes orbita"));
 assert.ok(!pagina.html.includes("fx-aurora"));
 assert.ok(!pagina.html.includes("abrir-taller"));
+const conBrillo = generarLanding({
+  nombre: "Casa",
+  fondo: "#102033",
+  tinta: "#f6f1e7",
+  acento: "#e2a23b",
+  animacion: "brillo",
+});
+assert.ok(conBrillo.html.includes('class="marea anim-brillo"'));
+assert.ok(conBrillo.html.includes("@keyframes barrido"));
+assert.ok(!conBrillo.html.includes("anim-deriva"));
+const quieta = generarLanding({
+  nombre: "Casa",
+  fondo: "#102033",
+  tinta: "#f6f1e7",
+  acento: "#e2a23b",
+  animacion: "quieta",
+});
+assert.ok(quieta.html.includes("anim-quieta"));
+assert.ok(!quieta.html.includes("@keyframes orbita"));
+assert.strictEqual(generarLanding({
+  nombre: "Casa",
+  fondo: "#102033",
+  tinta: "#f6f1e7",
+  acento: "#e2a23b",
+  animacion: "fuegos",
+}).animacion, "deriva");
 const cartel = generarLanding({
   nombre: "Casa",
   fondo: "#102033",
@@ -182,8 +209,9 @@ const cartel = generarLanding({
   diseno: "cartel",
   servicios: [{ titulo: "Voz", linea: "Extensiones" }],
 });
-assert.ok(cartel.html.includes('class="cartel"'));
-assert.ok(!cartel.html.includes('class="marea"'));
+assert.ok(cartel.html.includes('class="cartel anim-deriva"'));
+assert.ok(!cartel.html.includes('class="marea'));
+assert.ok(cartel.html.includes(">01<"));
 assert.ok(generarLanding({ nombre: "", fondo: "#000000", tinta: "#ffffff", acento: "#ff0000" }).error);
 assert.ok(generarLanding({ nombre: "A", fondo: "rojo", tinta: "#ffffff", acento: "#ff0000" }).error);
 

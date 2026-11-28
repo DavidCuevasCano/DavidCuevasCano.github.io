@@ -20,6 +20,7 @@
     .disenos input { width: auto; margin-right: 0.35rem; }
     .disenos b { display: block; color: var(--amber); font: 600 0.86rem/1.3 "IBM Plex Mono", ui-monospace, monospace; }
     .disenos span { color: var(--muted); font-size: 0.82rem; }
+    .anims { grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); }
     @media (max-width: 700px) { .disenos { grid-template-columns: 1fr; } }
   </style>
 </head>
@@ -27,7 +28,7 @@
   <div class="wrap">
     <a class="vuelta" href="../../">← perfil.ts</a>
     <h1>Landing corporativa</h1>
-    <p class="que">Elige el diseño aquí. El HTML que se descarga es ya esa página, sin controles dentro.</p>
+    <p class="que">El diseño y la animación se eligen aquí. El HTML que se descarga ya los lleva, sin controles dentro.</p>
     <form id="formulario">
       <label for="nombre">Empresa</label>
       <input id="nombre" value="InfoTelecom Cloud">
@@ -67,6 +68,13 @@
         <label><input type="radio" name="diseno" value="cartel"><b>Cartel</b><span>Mitad color, mitad lista. La inicial ocupa el fondo.</span></label>
         <label><input type="radio" name="diseno" value="revista"><b>Revista</b><span>Titular enorme, filete de color y una banda de contacto.</span></label>
       </fieldset>
+      <fieldset class="disenos anims">
+        <label><input type="radio" name="animacion" value="deriva" checked><b>Deriva</b><span>Manchas de color que cruzan el fondo.</span></label>
+        <label><input type="radio" name="animacion" value="brillo"><b>Brillo</b><span>El titular lleva un destello y el botón respira.</span></label>
+        <label><input type="radio" name="animacion" value="entrada"><b>Entrada</b><span>El titular y las tarjetas suben al abrir.</span></label>
+        <label><input type="radio" name="animacion" value="rejilla"><b>Rejilla</b><span>Una cuadrícula de color se desplaza detrás.</span></label>
+        <label><input type="radio" name="animacion" value="quieta"><b>Quieta</b><span>Sin movimiento.</span></label>
+      </fieldset>
       <label for="boton">Texto del botón</label>
       <input id="boton" value="Escribir">
       <div class="colores">
@@ -79,7 +87,7 @@
     </form>
     <div class="resultado"><iframe id="vista" title="Vista previa de la landing"></iframe></div>
   </div>
-  <script src="landing.js?v=3"></script>
+  <script src="landing.js?v=4"></script>
   <script>
     let ultimo = "";
     function leer() {
@@ -95,6 +103,7 @@
         tinta: document.getElementById("tinta").value,
         acento: document.getElementById("acento").value,
         diseno: (document.querySelector('input[name="diseno"]:checked') || {}).value,
+        animacion: (document.querySelector('input[name="animacion"]:checked') || {}).value,
         servicios: [1, 2, 3].map((n) => ({
           titulo: document.getElementById("s" + n).value,
           linea: document.getElementById("s" + n + "b").value,
@@ -113,7 +122,7 @@
       document.getElementById("vista").srcdoc = dato.html;
     }
     document.getElementById("formulario").addEventListener("submit", pintar);
-    document.querySelectorAll('input[name="diseno"]').forEach((campo) => campo.addEventListener("change", pintar));
+    document.querySelectorAll('input[name="diseno"], input[name="animacion"]').forEach((campo) => campo.addEventListener("change", pintar));
     document.getElementById("bajar").addEventListener("click", () => {
       if (!ultimo) pintar();
       if (!ultimo) return;

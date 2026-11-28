@@ -21,7 +21,106 @@ function tintaSobre(hex) {
   return luma > 160 ? "#1c1917" : "#ffffff";
 }
 
-function documentoLanding(clase, css, cuerpo, titulo) {
+function cssAnimacion(anim) {
+  if (anim === "quieta") {
+    return `body.anim-quieta .cielo { animation: none; }`;
+  }
+  if (anim === "entrada") {
+    return `@keyframes sube {
+      from { opacity: 0; transform: translateY(36px); }
+      to { opacity: 1; transform: none; }
+    }
+    body.anim-entrada h1,
+    body.anim-entrada .frase,
+    body.anim-entrada .texto,
+    body.anim-entrada .boton,
+    body.anim-entrada article,
+    body.anim-entrada .cierre,
+    body.anim-entrada .banda,
+    body.anim-entrada .gigante { animation: sube 0.9s cubic-bezier(.16,.84,.32,1) both; }
+    body.anim-entrada .frase { animation-delay: 0.12s; }
+    body.anim-entrada .texto { animation-delay: 0.22s; }
+    body.anim-entrada .boton { animation-delay: 0.32s; }
+    body.anim-entrada article:nth-child(1) { animation-delay: 0.2s; }
+    body.anim-entrada article:nth-child(2) { animation-delay: 0.34s; }
+    body.anim-entrada article:nth-child(3) { animation-delay: 0.48s; }
+    body.anim-entrada .cierre,
+    body.anim-entrada .banda { animation-delay: 0.4s; }`;
+  }
+  if (anim === "brillo") {
+    return `@keyframes barrido { to { background-position: 220% 0; } }
+    @keyframes halo {
+      50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--acento) 0%, transparent), 0 0 28px var(--acento); }
+    }
+    body.anim-brillo h1 { color: var(--tinta); }
+    body.anim-brillo .lado h1 { color: var(--sobre); }
+    @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+      body.anim-brillo h1 {
+        background-image: linear-gradient(105deg, var(--tinta) 0%, var(--tinta) 38%, var(--acento) 50%, var(--tinta) 62%, var(--tinta) 100%);
+        background-size: 220% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: barrido 3.6s linear infinite;
+      }
+      body.anim-brillo .lado h1 {
+        background-image: linear-gradient(105deg, var(--sobre) 0%, var(--sobre) 38%, #fff 50%, var(--sobre) 62%, var(--sobre) 100%);
+      }
+    }
+    body.anim-brillo .boton,
+    body.anim-brillo .regla { animation: halo 2.4s ease-in-out infinite; }`;
+  }
+  if (anim === "deriva") {
+    return `@keyframes orbita {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(14vw, 8vh, 0) scale(1.3); }
+    }
+    .aura { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    .aura i {
+      position: absolute; width: 46vw; height: 46vw; border-radius: 50%;
+      background: var(--acento); filter: blur(36px); opacity: 0.55;
+      animation: orbita 14s ease-in-out infinite alternate;
+    }
+    .aura i:nth-child(1) { left: -8vw; top: -6vh; }
+    .aura i:nth-child(2) {
+      left: 48vw; top: 8vh; width: 34vw; height: 34vw;
+      background: color-mix(in srgb, var(--tinta) 40%, var(--acento));
+      animation-duration: 18s; animation-direction: alternate-reverse;
+    }
+    .aura i:nth-child(3) { left: 20vw; top: 58vh; width: 40vw; height: 40vw; opacity: 0.35; animation-duration: 22s; }
+    body.anim-deriva .marco,
+    body.anim-deriva .lienzo,
+    body.anim-deriva .cabecera,
+    body.anim-deriva .portada,
+    body.anim-deriva .fila,
+    body.anim-deriva .banda { position: relative; z-index: 1; }`;
+  }
+  return `@keyframes desplaza { to { background-position: 56px 56px, 56px 56px; } }
+    .malla {
+      position: fixed; inset: -30%; z-index: 0; pointer-events: none;
+      background-image:
+        linear-gradient(color-mix(in srgb, var(--acento) 45%, transparent) 1px, transparent 1px),
+        linear-gradient(90deg, color-mix(in srgb, var(--acento) 45%, transparent) 1px, transparent 1px);
+      background-size: 56px 56px;
+      animation: desplaza 16s linear infinite;
+      -webkit-mask-image: radial-gradient(circle at 25% 15%, #000 10%, transparent 68%);
+      mask-image: radial-gradient(circle at 25% 15%, #000 10%, transparent 68%);
+    }
+    body.anim-rejilla .marco,
+    body.anim-rejilla .lienzo,
+    body.anim-rejilla .cabecera,
+    body.anim-rejilla .portada,
+    body.anim-rejilla .fila,
+    body.anim-rejilla .banda { position: relative; z-index: 1; }`;
+}
+
+function capaAnimacion(anim) {
+  if (anim === "deriva") return `<div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>`;
+  if (anim === "rejilla") return `<div class="malla" aria-hidden="true"></div>`;
+  return "";
+}
+
+function documentoLanding(clase, css, cuerpo, titulo, anim) {
   return `<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -32,9 +131,11 @@ function documentoLanding(clase, css, cuerpo, titulo) {
   <link href="https://fonts.bunny.net/css?family=fraunces:500,600,700|manrope:400,500,700" rel="stylesheet">
   <style>
     ${css}
+    ${cssAnimacion(anim)}
   </style>
 </head>
-<body class="${clase}">
+<body class="${clase} anim-${anim}">
+${capaAnimacion(anim)}
 ${cuerpo}
 </body>
 </html>
@@ -109,7 +210,7 @@ function htmlMarea(p) {
     <div>${p.contacto}</div>
   </section>
 </div>`;
-  return documentoLanding("marea", css, cuerpo, p.nombre);
+  return documentoLanding("marea", css, cuerpo, p.nombre, p.anim);
 }
 
 function htmlCartel(p) {
@@ -155,7 +256,7 @@ function htmlCartel(p) {
     </div>
   </section>
 </div>`;
-  return documentoLanding("cartel", css, cuerpo, p.nombre);
+  return documentoLanding("cartel", css, cuerpo, p.nombre, p.anim);
 }
 
 function htmlRevista(p) {
@@ -196,7 +297,7 @@ ${p.tarjetas ? `<section class="fila">${p.tarjetas}</section>` : ""}
   <h2>${p.frase || p.nombre}</h2>
   <div>${p.contacto}</div>
 </section>`;
-  return documentoLanding("revista", css, cuerpo, p.nombre);
+  return documentoLanding("revista", css, cuerpo, p.nombre, p.anim);
 }
 
 function generarLanding(datos) {
@@ -224,6 +325,8 @@ function generarLanding(datos) {
   const destino = email ? `mailto:${encodeURIComponent(email)}` : telefono ? `tel:${telefono.replace(/[^\d+]/g, "")}` : "#contacto";
   const disenos = ["marea", "cartel", "revista"];
   const diseno = disenos.includes(datos.diseno) ? datos.diseno : "marea";
+  const animaciones = ["quieta", "entrada", "brillo", "deriva", "rejilla"];
+  const anim = animaciones.includes(datos.animacion) ? datos.animacion : "deriva";
   const tarjetas = servicios
     .map(
       (servicio, indice) => `<article>
@@ -253,7 +356,8 @@ function generarLanding(datos) {
     acento,
     sobre: tintaSobre(acento),
     esquema: tintaSobre(fondo) === "#ffffff" ? "dark" : "light",
+    anim,
   };
   const html = diseno === "cartel" ? htmlCartel(pieza) : diseno === "revista" ? htmlRevista(pieza) : htmlMarea(pieza);
-  return { error: "", html, diseno };
+  return { error: "", html, diseno, animacion: anim };
 }
