@@ -85,6 +85,7 @@ cargar("uuid/uuid.js");
 cargar("base64/base64.js");
 cargar("semver/semver.js");
 cargar("unidades/unidades.js");
+cargar("macro/macro.js");
 
 const red = describirRed("192.168.88.1/24");
 assert.strictEqual(red.red, "192.168.88.0");
@@ -871,6 +872,69 @@ assert.strictEqual(convertirUnidades({ cantidad: "100", desde: "mbps" }).texto, 
 assert.strictEqual(convertirUnidades({ cantidad: "12.5", desde: "mb" }).texto, "12.5 MB/s son 100 Mbps");
 assert.ok(convertirUnidades({ cantidad: "-1", desde: "mbps" }).error);
 
+const macroRoto = macroMikrotik({
+  base: true,
+  nombre: "Oficina",
+  red: "192.168.88.0/24",
+  dns1: "1.1.1.1",
+  dns2: "9.9.9.9",
+  ntp1: "pool.ntp.org",
+  ntp2: "time.cloudflare.com",
+  zona: "Europe/Madrid",
+  salida: "pcc",
+  lanLista: "LAN",
+  cara1: "ether1",
+  puerta1: "203.0.113.1",
+  cara2: "ether2",
+  puerta2: "198.51.100.1",
+  fasttrack: true,
+  masquerade: true,
+  sip: true,
+  helperActivo: true,
+  host: "203.0.113.50",
+  usuarioSip: "ext",
+  codecs: "alaw",
+  bonding: true,
+  bondCaras: "ether1, ether2",
+});
+assert.ok(macroRoto.fallos.some((fallo) => /fasttrack/i.test(fallo)));
+assert.ok(macroRoto.fallos.some((fallo) => /helper|reescribe/i.test(fallo)));
+assert.ok(macroRoto.fallos.some((fallo) => /bonding/i.test(fallo)));
+assert.ok(macroRoto.texto.includes("per-connection-classifier"));
+
+const macroSano = macroMikrotik({
+  base: true,
+  nombre: "Oficina",
+  red: "192.168.88.0/24",
+  dns1: "1.1.1.1",
+  dns2: "9.9.9.9",
+  ntp1: "pool.ntp.org",
+  ntp2: "time.cloudflare.com",
+  zona: "Europe/Madrid",
+  dhcp: true,
+  salida: "estatica",
+  wan: "ether1",
+  puerta: "203.0.113.1",
+  masquerade: true,
+});
+assert.deepStrictEqual(macroSano.fallos, []);
+assert.ok(macroSano.texto.includes('set name="Oficina"'));
+assert.ok(macroSano.texto.includes("src-address=192.168.88.0/24"));
+assert.ok(macroMikrotik({
+  base: true,
+  nombre: "Oficina",
+  red: "192.168.88.0/24",
+  dns1: "1.1.1.1",
+  dns2: "9.9.9.9",
+  ntp1: "pool.ntp.org",
+  ntp2: "time.cloudflare.com",
+  salida: "estatica",
+  wan: "ether1",
+  puerta: "203.0.113.1",
+  masquerade: true,
+  masqAbierto: true,
+}).fallos.some((fallo) => /masquerade/i.test(fallo)));
+
 const portada = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 assert.ok(portada.includes('href="herramientas/"'));
 assert.ok(portada.includes('href="herramientas/guia/"'));
@@ -898,6 +962,12 @@ for (const seccion of catalogo.secciones) {
     assert.ok(herramienta.nombre && herramienta.resumen && herramienta.href);
     assert.ok(fs.existsSync(path.join(__dirname, "..", herramienta.href, "index.html")));
   }
+}
+for (const herramienta of catalogo.secciones[0].herramientas) {
+  const carpeta = herramienta.href.replace(/^herramientas\//, "").replace(/\/$/, "");
+  if (carpeta === "guia" || carpeta === "macro") continue;
+  const html = fs.readFileSync(path.join(__dirname, carpeta, "index.html"), "utf8");
+  assert.ok(html.includes('href="../guia/"'), carpeta);
 }
 
 console.log("ok");

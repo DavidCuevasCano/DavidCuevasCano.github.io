@@ -30,6 +30,7 @@ a { color: var(--cyan); }
   font: 500 0.85rem/1 "IBM Plex Mono", ui-monospace, monospace;
   text-decoration: none;
 }
+a.vuelta + a.vuelta { margin-left: 0.85rem; }
 h1 {
   margin: 0.6rem 0 0;
   font-family: "IBM Plex Mono", ui-monospace, monospace;
