@@ -1,0 +1,88 @@
+:root {
+  color-scheme: dark;
+  --bg: #07090d;
+  --panel: #10151c;
+  --panel-2: #161d27;
+  --line: #2a3442;
+  --ink: #e8eef6;
+  --muted: #8b9bb0;
+  --amber: #f0c674;
+  --green: #9ece6a;
+  --blue: #7aa2f7;
+  --cyan: #7dcfff;
+  --comment: #6b7c93;
+  --pink: #f7768e;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+  background:
+    radial-gradient(900px 420px at 10% -10%, rgba(122, 162, 247, 0.16), transparent 60%),
+    var(--bg);
+}
+a { color: var(--cyan); }
+.wrap { max-width: 920px; margin: 0 auto; padding: 1.4rem 1rem 3rem; }
+.vuelta {
+  color: var(--comment);
+  font: 500 0.85rem/1 "IBM Plex Mono", ui-monospace, monospace;
+  text-decoration: none;
+}
+h1 {
+  margin: 0.6rem 0 0;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  letter-spacing: -0.03em;
+  color: var(--amber);
+}
+.que { max-width: 40rem; color: #d5deea; }
+form, .resultado {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+label {
+  display: block;
+  margin: 0.7rem 0 0.25rem;
+  color: var(--muted);
+  font: 500 0.82rem/1.3 "IBM Plex Mono", ui-monospace, monospace;
+}
+input, select, textarea {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  color: var(--ink);
+  background: #0c1117;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: 400 0.95rem/1.4 "IBM Plex Mono", ui-monospace, monospace;
+}
+textarea { min-height: 14rem; resize: vertical; }
+.fila { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+button, .secundario {
+  margin-top: 0.9rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #0c1117;
+  color: var(--amber);
+  font: 500 0.85rem/1.2 "IBM Plex Mono", ui-monospace, monospace;
+  cursor: pointer;
+}
+.secundario { margin-left: 0.4rem; color: var(--cyan); }
+pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font: 400 0.92rem/1.45 "IBM Plex Mono", ui-monospace, monospace;
+  color: #d5deea;
+}
+.aviso { color: var(--amber); }
+.falta { color: var(--pink); }
+.ok { color: var(--green); }
+@media (max-width: 700px) {
+  .fila { grid-template-columns: 1fr; }
+}

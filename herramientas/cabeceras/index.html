@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ficha de cabeceras</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>Ficha de cabeceras</h1>
+    <p class="que">Pega las cabeceras de una respuesta vuestra. Marca las que faltan. No abre la dirección.</p>
+    <form id="formulario">
+      <label for="cabeceras">Cabeceras</label>
+      <textarea id="cabeceras" spellcheck="false">HTTP/2 200
+content-type: text/html; charset=utf-8
+x-content-type-options: nosniff
+strict-transport-security: max-age=31536000</textarea>
+      <button type="submit">Revisar</button>
+    </form>
+    <div class="resultado"><pre id="salida"></pre></div>
+  </div>
+  <script src="revisar.js"></script>
+  <script>
+    function pintar(texto) {
+      const dato = leerCabeceras(texto);
+      if (dato.error) return dato.error;
+      return dato.filas.map((fila) => {
+        const marca = fila.estado === "ok" ? "ok   " : fila.estado === "rara" ? "rara " : "falta";
+        return `${marca}  ${fila.titulo}\n       ${fila.detalle}`;
+      }).join("\n");
+    }
+    const salida = document.getElementById("salida");
+    const campo = document.getElementById("cabeceras");
+    document.getElementById("formulario").addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      salida.textContent = pintar(campo.value);
+    });
+    salida.textContent = pintar(campo.value);
+  </script>
+</body>
+</html>

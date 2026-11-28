@@ -1,1 +1,22 @@
-[]
+[
+  {
+    "nombre": "Calculadora RouterOS",
+    "resumen": "Máscara, rango, broadcast y el /32 de un enlace.",
+    "href": "herramientas/calculadora/"
+  },
+  {
+    "nombre": "Lector de firewall",
+    "resumen": "Traduce un export de MikroTik: qué entra, qué sale y qué regla lo corta.",
+    "href": "herramientas/firewall/"
+  },
+  {
+    "nombre": "Ficha de cabeceras",
+    "resumen": "Marca las cabeceras que faltan en una respuesta que pegas.",
+    "href": "herramientas/cabeceras/"
+  },
+  {
+    "nombre": "Generador de túnel",
+    "resumen": "Esqueleto IPIP, EoIP o L2TP de los dos extremos, para revisar antes de aplicarlo.",
+    "href": "herramientas/tunel/"
+  }
+]

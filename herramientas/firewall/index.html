@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lector de firewall</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>Lector de firewall</h1>
+    <p class="que">Pega un export de MikroTik. Traduce cada regla: qué entra, qué sale y cuál lo corta. No se conecta a ningún router.</p>
+    <form id="formulario">
+      <label for="export">Export</label>
+      <textarea id="export" spellcheck="false">/ip firewall filter
+add action=accept chain=input connection-state=established,related comment="establecido"
+add action=drop chain=input connection-state=invalid
+add action=drop chain=input in-interface-list=WAN
+add action=accept chain=forward connection-state=established,related
+add action=drop chain=forward connection-state=invalid</textarea>
+      <button type="submit">Leer</button>
+    </form>
+    <div class="resultado"><pre id="salida"></pre></div>
+  </div>
+  <script src="reglas.js"></script>
+  <script>
+    function pintar(texto) {
+      const dato = explicarFirewall(texto);
+      if (dato.error) return dato.error;
+      const lineas = [dato.resumen, ""];
+      for (const regla of dato.reglas) {
+        lineas.push(`${regla.seccion} #${regla.indice}`);
+        lineas.push(regla.frase);
+        lineas.push("");
+      }
+      return lineas.join("\n").trim();
+    }
+    const salida = document.getElementById("salida");
+    const campo = document.getElementById("export");
+    document.getElementById("formulario").addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      salida.textContent = pintar(campo.value);
+    });
+    salida.textContent = pintar(campo.value);
+  </script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculadora RouterOS</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>Calculadora RouterOS</h1>
+    <p class="que">Máscara, rango, broadcast y el direccionamiento /32 de un enlace punto a punto.</p>
+    <form id="red">
+      <label for="prefijo">Red</label>
+      <input id="prefijo" name="prefijo" value="192.168.88.1/24" autocomplete="off" spellcheck="false">
+      <button type="submit">Calcular</button>
+    </form>
+    <div class="resultado"><pre id="salida-red">La red sale aquí.</pre></div>
+    <form id="ptp">
+      <div class="fila">
+        <div>
+          <label for="local">Extremo A</label>
+          <input id="local" value="10.255.1.1" autocomplete="off" spellcheck="false">
+        </div>
+        <div>
+          <label for="remoto">Extremo B</label>
+          <input id="remoto" value="10.255.1.2" autocomplete="off" spellcheck="false">
+        </div>
+      </div>
+      <label for="interfaz">Interfaz en los dos lados</label>
+      <input id="interfaz" value="ether1" autocomplete="off" spellcheck="false">
+      <button type="submit">Enlace /32</button>
+    </form>
+    <div class="resultado"><pre id="salida-ptp">El enlace sale aquí.</pre></div>
+  </div>
+  <script src="red.js"></script>
+  <script>
+    function textoRed(dato) {
+      if (dato.error) return dato.error;
+      return [
+        `red            ${dato.red}/${dato.prefijo}`,
+        `máscara        ${dato.mascara}`,
+        `comodín       ${dato.comodin}`,
+        `broadcast     ${dato.broadcast || "—"}`,
+        `primera        ${dato.primer}`,
+        `última         ${dato.ultimo}`,
+        `utilizables   ${dato.utilizables}`,
+        "",
+        dato.routeros,
+      ].join("\n");
+    }
+    document.getElementById("red").addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      document.getElementById("salida-red").textContent = textoRed(describirRed(document.getElementById("prefijo").value));
+    });
+    document.getElementById("ptp").addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      const dato = enlacePuntoAPunto(
+        document.getElementById("local").value,
+        document.getElementById("remoto").value,
+        document.getElementById("interfaz").value
+      );
+      document.getElementById("salida-ptp").textContent = dato.error || dato.texto;
+    });
+    document.getElementById("salida-red").textContent = textoRed(describirRed("192.168.88.1/24"));
+    document.getElementById("salida-ptp").textContent = enlacePuntoAPunto("10.255.1.1", "10.255.1.2", "ether1").texto;
+  </script>
+</body>
+</html>

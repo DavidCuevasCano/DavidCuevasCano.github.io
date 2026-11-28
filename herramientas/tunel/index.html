@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Generador de túnel</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>Generador de túnel</h1>
+    <p class="que">Escribe el esqueleto de los dos routers para revisarlo antes de pegarlo. No lo aplica en ningún sitio.</p>
+    <form id="formulario">
+      <label for="tipo">Tipo</label>
+      <select id="tipo">
+        <option value="ipip">IPIP</option>
+        <option value="eoip">EoIP</option>
+        <option value="l2tp">L2TP</option>
+      </select>
+      <div class="fila">
+        <div>
+          <label for="nombre-a">Nombre A</label>
+          <input id="nombre-a" value="sede-a">
+        </div>
+        <div>
+          <label for="nombre-b">Nombre B</label>
+          <input id="nombre-b" value="sede-b">
+        </div>
+      </div>
+      <div class="fila">
+        <div>
+          <label for="ext-a">IP alcanzable de A</label>
+          <input id="ext-a" value="203.0.113.10">
+        </div>
+        <div>
+          <label for="ext-b">IP alcanzable de B</label>
+          <input id="ext-b" value="203.0.113.20">
+        </div>
+      </div>
+      <div class="fila">
+        <div>
+          <label for="int-a">IP interna de A</label>
+          <input id="int-a" value="10.255.1.1">
+        </div>
+        <div>
+          <label for="int-b">IP interna de B</label>
+          <input id="int-b" value="10.255.1.2">
+        </div>
+      </div>
+      <div class="fila">
+        <div>
+          <label for="tunel-id">tunnel-id, solo EoIP</label>
+          <input id="tunel-id" value="1">
+        </div>
+        <div>
+          <label for="usuario">Usuario L2TP</label>
+          <input id="usuario" value="enlace">
+        </div>
+      </div>
+      <label for="interfaz">Bridge donde cuelga el EoIP</label>
+      <input id="interfaz" value="bridge-tunel">
+      <button type="submit">Generar</button>
+    </form>
+    <div class="resultado">
+      <pre id="aviso" class="aviso"></pre>
+      <pre id="lado-a"></pre>
+      <pre id="lado-b"></pre>
+    </div>
+  </div>
+  <script src="generar.js"></script>
+  <script>
+    function leer() {
+      return generarTunel({
+        tipo: document.getElementById("tipo").value,
+        nombreA: document.getElementById("nombre-a").value,
+        nombreB: document.getElementById("nombre-b").value,
+        aExt: document.getElementById("ext-a").value,
+        bExt: document.getElementById("ext-b").value,
+        aInt: document.getElementById("int-a").value,
+        bInt: document.getElementById("int-b").value,
+        tunelId: document.getElementById("tunel-id").value,
+        usuario: document.getElementById("usuario").value,
+        interfaz: document.getElementById("interfaz").value,
+      });
+    }
+    function pintar(dato) {
+      document.getElementById("aviso").textContent = dato.error || dato.aviso;
+      document.getElementById("lado-a").textContent = dato.ladoA || "";
+      document.getElementById("lado-b").textContent = dato.ladoB || "";
+    }
+    document.getElementById("formulario").addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      pintar(leer());
+    });
+    pintar(leer());
+  </script>
+</body>
+</html>
