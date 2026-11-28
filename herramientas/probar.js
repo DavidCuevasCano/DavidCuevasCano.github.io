@@ -16,6 +16,7 @@ cargar("dhcp/dhcp.js");
 cargar("salida/salida.js");
 cargar("input/revisar-input.js");
 cargar("logs/logs.js");
+cargar("landing/landing.js");
 
 const red = describirRed("192.168.88.1/24");
 assert.strictEqual(red.red, "192.168.88.0");
@@ -110,5 +111,25 @@ assert.ok(coja.filas.some((fila) => fila.estado === "falta"));
 const logs = leerLogs("firewall,info input: in:ether1 out:(unknown 0), proto TCP (SYN), 203.0.113.8:51514->192.168.88.1:22, len 60");
 assert.strictEqual(logs.filas[0].texto, "TCP  203.0.113.8:51514 → 192.168.88.1:22  entrada ether1");
 assert.strictEqual(leerLogs("hola").filas[0].ok, false);
+
+const pagina = generarLanding({
+  nombre: "Casa <script>",
+  frase: "Redes",
+  texto: "Cuidamos la red.",
+  ciudad: "Madrid",
+  email: "hola@ejemplo.test",
+  boton: "Escribir",
+  fondo: "#102033",
+  tinta: "#F6F1E7",
+  acento: "#e2a23b",
+  servicios: [{ titulo: "Voz", linea: "Extensiones" }],
+});
+assert.strictEqual(pagina.error, "");
+assert.ok(pagina.html.includes("Casa &lt;script&gt;"));
+assert.ok(!pagina.html.includes("<script>"));
+assert.ok(pagina.html.includes("mailto:hola%40ejemplo.test"));
+assert.ok(pagina.html.includes("--acento: #e2a23b"));
+assert.ok(generarLanding({ nombre: "", fondo: "#000000", tinta: "#ffffff", acento: "#ff0000" }).error);
+assert.ok(generarLanding({ nombre: "A", fondo: "rojo", tinta: "#ffffff", acento: "#ff0000" }).error);
 
 console.log("ok");

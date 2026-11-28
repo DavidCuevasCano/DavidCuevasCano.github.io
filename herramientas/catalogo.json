@@ -43,5 +43,10 @@
     "nombre": "Lector de logs",
     "resumen": "Saca protocolo, origen y destino de un log de firewall de RouterOS.",
     "href": "herramientas/logs/"
+  },
+  {
+    "nombre": "Landing corporativa",
+    "resumen": "Arma una página de empresa con los colores y los datos que escriba quien la vaya a usar.",
+    "href": "herramientas/landing/"
   }
 ]
