@@ -219,6 +219,60 @@ const cartel = generarLanding({
 assert.ok(cartel.html.includes('class="cartel anim-deriva"'));
 assert.ok(!cartel.html.includes('class="marea'));
 assert.ok(cartel.html.includes(">01<"));
+const vitrina = generarLanding({
+  nombre: "Casa",
+  fondo: "#102033",
+  tinta: "#f6f1e7",
+  acento: "#e2a23b",
+  diseno: "vitrina",
+  fuente: "geometrica",
+  animacion: "flotar",
+  oficio: "Telecomunicaciones",
+  texto2: "Cada sede queda documentada.",
+  direccion: "Calle de la Red 12",
+  horario: "De 9 a 18",
+  cifras: [{ numero: "12", etiqueta: "años" }, { numero: "24 h", etiqueta: "guardia" }],
+  servicios: [{ titulo: "Voz", linea: "Extensiones" }, { titulo: "VPN", linea: "Túneles" }],
+});
+assert.ok(vitrina.html.includes('class="vitrina anim-flotar"'));
+assert.ok(vitrina.html.includes("@keyframes flotar"));
+assert.ok(vitrina.html.includes("family=syne:"));
+assert.ok(vitrina.html.includes("--titulo: \"Syne\""));
+assert.ok(vitrina.html.includes("Telecomunicaciones"));
+assert.ok(vitrina.html.includes("Calle de la Red 12"));
+assert.ok(vitrina.html.includes(">12<"));
+assert.ok(vitrina.html.includes(">02<"));
+assert.strictEqual(vitrina.fuente, "geometrica");
+const fajas = generarLanding({
+  nombre: "Casa <script>",
+  fondo: "#102033",
+  tinta: "#f6f1e7",
+  acento: "#e2a23b",
+  diseno: "fajas",
+  animacion: "marca",
+  fuente: "comic",
+});
+assert.ok(fajas.html.includes('class="fajas anim-marca"'));
+assert.ok(fajas.html.includes('class="cinta"'));
+assert.ok(fajas.html.includes("Casa &lt;script&gt;"));
+assert.ok(!fajas.html.includes("<script>"));
+assert.strictEqual(fajas.fuente, "editorial");
+assert.ok(generarLanding({
+  nombre: "Casa",
+  fondo: "#102033",
+  tinta: "#f6f1e7",
+  acento: "#e2a23b",
+  diseno: "estudio",
+  animacion: "corte",
+}).html.includes("@keyframes corte"));
+assert.ok(generarLanding({
+  nombre: "Casa",
+  fondo: "#102033",
+  tinta: "#f6f1e7",
+  acento: "#e2a23b",
+  animacion: "velo",
+}).html.includes('class="velo"'));
+assert.ok(generarLanding({ nombre: "Casa", fondo: "#102033", tinta: "#f6f1e7", acento: "#e2a23b", frase: "x".repeat(181) }).error);
 assert.ok(generarLanding({ nombre: "", fondo: "#000000", tinta: "#ffffff", acento: "#ff0000" }).error);
 assert.ok(generarLanding({ nombre: "A", fondo: "rojo", tinta: "#ffffff", acento: "#ff0000" }).error);
 

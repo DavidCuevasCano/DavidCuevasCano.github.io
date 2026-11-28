@@ -12,7 +12,8 @@
     .colores label { flex: 1; min-width: 8rem; }
     input[type="color"] { height: 2.6rem; padding: 0.2rem; }
     iframe { width: 100%; height: 820px; border: 0; border-radius: 10px; background: #0c1117; }
-    .disenos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-top: 0.8rem; border: 0; padding: 0; }
+    .disenos { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.5rem; margin-top: 0.8rem; border: 0; padding: 0; }
+    legend { margin-bottom: 0.15rem; color: var(--amber); font: 600 0.82rem/1.3 "IBM Plex Mono", ui-monospace, monospace; }
     .disenos label {
       display: block; margin: 0; padding: 0.7rem 0.65rem; border-radius: 10px;
       border: 1px solid var(--line); background: #0c1117; cursor: pointer;
@@ -28,14 +29,24 @@
   <div class="wrap">
     <a class="vuelta" href="../../">← perfil.ts</a>
     <h1>Landing corporativa</h1>
-    <p class="que">El diseño y la animación se eligen aquí. El HTML que se descarga ya los lleva, sin controles dentro.</p>
+    <p class="que">El diseño, la fuente y la animación se eligen aquí. El HTML que se descarga ya los lleva, sin controles dentro.</p>
     <form id="formulario">
-      <label for="nombre">Empresa</label>
-      <input id="nombre" value="InfoTelecom Cloud">
+      <div class="fila">
+        <div>
+          <label for="nombre">Empresa</label>
+          <input id="nombre" value="InfoTelecom Cloud">
+        </div>
+        <div>
+          <label for="oficio">Oficio</label>
+          <input id="oficio" value="Telecomunicaciones">
+        </div>
+      </div>
       <label for="frase">Frase</label>
       <input id="frase" value="Redes, voz y perímetro, con cabeza.">
-      <label for="texto">Un párrafo</label>
-      <textarea id="texto" style="min-height:6rem">Montamos y cuidamos la red, la voz IP y las VPN. El perímetro se cierra en el firewall.</textarea>
+      <label for="texto">Qué hacéis</label>
+      <textarea id="texto" style="min-height:5rem">Montamos y cuidamos la red, la voz IP y las VPN. El perímetro se cierra en el firewall.</textarea>
+      <label for="texto2">Cómo trabajáis</label>
+      <textarea id="texto2" style="min-height:4rem">Cada sede se deja documentada: plano, reglas y la salida a internet.</textarea>
       <div class="fila">
         <div>
           <label for="s1">Servicio 1</label>
@@ -48,31 +59,81 @@
           <input id="s2b" value="Extensiones, troncales y VoiceBots." aria-label="Detalle del servicio 2">
         </div>
       </div>
-      <label for="s3">Servicio 3</label>
-      <input id="s3" value="Perímetro">
-      <input id="s3b" value="Firewall en routers MikroTik." aria-label="Detalle del servicio 3">
+      <div class="fila">
+        <div>
+          <label for="s3">Servicio 3</label>
+          <input id="s3" value="Perímetro">
+          <input id="s3b" value="Firewall en routers MikroTik." aria-label="Detalle del servicio 3">
+        </div>
+        <div>
+          <label for="s4">Servicio 4</label>
+          <input id="s4" value="VPN">
+          <input id="s4b" value="Túneles entre sedes y acceso remoto." aria-label="Detalle del servicio 4">
+        </div>
+      </div>
+      <div class="fila">
+        <div>
+          <label for="c1">Cifra 1</label>
+          <input id="c1" value="12">
+          <input id="c1b" value="años en redes" aria-label="Etiqueta de la cifra 1">
+        </div>
+        <div>
+          <label for="c2">Cifra 2</label>
+          <input id="c2" value="40">
+          <input id="c2b" value="sedes" aria-label="Etiqueta de la cifra 2">
+        </div>
+      </div>
+      <label for="c3">Cifra 3</label>
+      <input id="c3" value="24 h">
+      <input id="c3b" value="de guardia" aria-label="Etiqueta de la cifra 3">
       <div class="fila">
         <div>
           <label for="ciudad">Ciudad</label>
           <input id="ciudad" value="Madrid">
         </div>
         <div>
+          <label for="direccion">Dirección</label>
+          <input id="direccion" value="Calle de la Red 12">
+        </div>
+      </div>
+      <div class="fila">
+        <div>
+          <label for="horario">Horario</label>
+          <input id="horario" value="Lunes a viernes, de 9 a 18">
+        </div>
+        <div>
           <label for="telefono">Teléfono</label>
-          <input id="telefono" value="">
+          <input id="telefono" value="+34 910 000 000">
         </div>
       </div>
       <label for="email">Correo</label>
       <input id="email" value="dcuevasc93@gmail.com">
       <fieldset class="disenos">
-        <label><input type="radio" name="diseno" value="marea" checked><b>Marea</b><span>Portada a pantalla completa, luz que se mueve y tarjetas de cristal.</span></label>
+        <legend>Presentación</legend>
+        <label><input type="radio" name="diseno" value="marea" checked><b>Marea</b><span>Portada a pantalla completa y tarjetas de cristal.</span></label>
         <label><input type="radio" name="diseno" value="cartel"><b>Cartel</b><span>Mitad color, mitad lista. La inicial ocupa el fondo.</span></label>
-        <label><input type="radio" name="diseno" value="revista"><b>Revista</b><span>Titular enorme, filete de color y una banda de contacto.</span></label>
+        <label><input type="radio" name="diseno" value="revista"><b>Revista</b><span>Titular enorme, filete de color y banda de contacto.</span></label>
+        <label><input type="radio" name="diseno" value="vitrina"><b>Vitrina</b><span>Mosaico. El titular a un lado y las cifras al otro.</span></label>
+        <label><input type="radio" name="diseno" value="estudio"><b>Estudio</b><span>Columna estrecha y centrada.</span></label>
+        <label><input type="radio" name="diseno" value="fajas"><b>Fajas</b><span>Bandas a todo el ancho. Una va en el color de acento.</span></label>
+      </fieldset>
+      <fieldset class="disenos">
+        <legend>Fuente</legend>
+        <label><input type="radio" name="fuente" value="editorial" checked><b>Editorial</b><span>Fraunces y Manrope.</span></label>
+        <label><input type="radio" name="fuente" value="geometrica"><b>Geométrica</b><span>Syne y Outfit.</span></label>
+        <label><input type="radio" name="fuente" value="tecnica"><b>Técnica</b><span>Space Grotesk y Plex.</span></label>
+        <label><input type="radio" name="fuente" value="clasica"><b>Clásica</b><span>Newsreader y Source Sans.</span></label>
       </fieldset>
       <fieldset class="disenos anims">
+        <legend>Animación</legend>
         <label><input type="radio" name="animacion" value="deriva" checked><b>Deriva</b><span>Manchas de color que cruzan el fondo.</span></label>
         <label><input type="radio" name="animacion" value="brillo"><b>Brillo</b><span>El titular lleva un destello y el botón respira.</span></label>
         <label><input type="radio" name="animacion" value="entrada"><b>Entrada</b><span>El titular y las tarjetas suben al abrir.</span></label>
         <label><input type="radio" name="animacion" value="rejilla"><b>Rejilla</b><span>Una cuadrícula de color se desplaza detrás.</span></label>
+        <label><input type="radio" name="animacion" value="flotar"><b>Flotar</b><span>Titular, cifras y tarjetas suben y bajan.</span></label>
+        <label><input type="radio" name="animacion" value="corte"><b>Corte</b><span>El texto se descubre de izquierda a derecha.</span></label>
+        <label><input type="radio" name="animacion" value="marca"><b>Marca</b><span>El nombre pasa en una cinta por abajo.</span></label>
+        <label><input type="radio" name="animacion" value="velo"><b>Velo</b><span>Una luz cruza la página.</span></label>
         <label><input type="radio" name="animacion" value="quieta"><b>Quieta</b><span>Sin movimiento.</span></label>
       </fieldset>
       <label for="boton">Texto del botón</label>
@@ -87,15 +148,19 @@
     </form>
     <div class="resultado"><iframe id="vista" title="Vista previa de la landing"></iframe></div>
   </div>
-  <script src="landing.js?v=4"></script>
+  <script src="landing.js?v=5"></script>
   <script>
     let ultimo = "";
     function leer() {
       return generarLanding({
         nombre: document.getElementById("nombre").value,
+        oficio: document.getElementById("oficio").value,
         frase: document.getElementById("frase").value,
         texto: document.getElementById("texto").value,
+        texto2: document.getElementById("texto2").value,
         ciudad: document.getElementById("ciudad").value,
+        direccion: document.getElementById("direccion").value,
+        horario: document.getElementById("horario").value,
         telefono: document.getElementById("telefono").value,
         email: document.getElementById("email").value,
         boton: document.getElementById("boton").value,
@@ -103,8 +168,13 @@
         tinta: document.getElementById("tinta").value,
         acento: document.getElementById("acento").value,
         diseno: (document.querySelector('input[name="diseno"]:checked') || {}).value,
+        fuente: (document.querySelector('input[name="fuente"]:checked') || {}).value,
         animacion: (document.querySelector('input[name="animacion"]:checked') || {}).value,
-        servicios: [1, 2, 3].map((n) => ({
+        cifras: [1, 2, 3].map((n) => ({
+          numero: document.getElementById("c" + n).value,
+          etiqueta: document.getElementById("c" + n + "b").value,
+        })),
+        servicios: [1, 2, 3, 4].map((n) => ({
           titulo: document.getElementById("s" + n).value,
           linea: document.getElementById("s" + n + "b").value,
         })),
@@ -122,7 +192,7 @@
       document.getElementById("vista").srcdoc = dato.html;
     }
     document.getElementById("formulario").addEventListener("submit", pintar);
-    document.querySelectorAll('input[name="diseno"], input[name="animacion"]').forEach((campo) => campo.addEventListener("change", pintar));
+    document.querySelectorAll('input[name="diseno"], input[name="fuente"], input[name="animacion"]').forEach((campo) => campo.addEventListener("change", pintar));
     document.getElementById("bajar").addEventListener("click", () => {
       if (!ultimo) pintar();
       if (!ultimo) return;
