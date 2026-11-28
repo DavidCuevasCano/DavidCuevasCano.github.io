@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Troncal SIP RouterOS v7</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>Troncal SIP RouterOS v7</h1>
+    <p class="que">Ficha de la troncal y las reglas del perímetro. La clave no se escribe. El ayudante SIP del router se deja apagado. No lo aplica.</p>
+    <form id="formulario">
+      <div class="fila">
+        <div>
+          <label for="host">Host del operador</label>
+          <input id="host" value="203.0.113.50">
+        </div>
+        <div>
+          <label for="usuario">Usuario</label>
+          <input id="usuario" value="34910000000">
+        </div>
+      </div>
+      <label for="codecs">Códecs</label>
+      <input id="codecs" value="alaw, ulaw">
+      <div class="fila">
+        <div>
+          <label for="transporte">Transporte</label>
+          <select id="transporte">
+            <option value="udp">udp</option>
+            <option value="tcp">tcp</option>
+            <option value="tls">tls</option>
+          </select>
+        </div>
+        <div>
+          <label for="puerto">Puerto de señalización</label>
+          <input id="puerto" value="5060">
+        </div>
+      </div>
+      <div class="fila">
+        <div>
+          <label for="rtp-desde">RTP desde</label>
+          <input id="rtp-desde" value="10000">
+        </div>
+        <div>
+          <label for="rtp-hasta">RTP hasta</label>
+          <input id="rtp-hasta" value="20000">
+        </div>
+      </div>
+      <div class="fila">
+        <div>
+          <label for="donde">El PBX</label>
+          <select id="donde">
+            <option value="router">Habla este router</option>
+            <option value="detras">Está detrás</option>
+          </select>
+        </div>
+        <div>
+          <label for="pbx">IP del PBX, si está detrás</label>
+          <input id="pbx" value="192.168.88.10">
+        </div>
+      </div>
+      <label for="lista">Lista de la entrada</label>
+      <input id="lista" value="WAN">
+      <button type="submit">Generar</button>
+    </form>
+    <div class="resultado">
+      <pre id="aviso" class="aviso"></pre>
+      <pre id="salida"></pre>
+    </div>
+  </div>
+  <script src="sip.js"></script>
+  <script>
+    function pintar() {
+      const dato = esqueletoSip({
+        host: document.getElementById("host").value,
+        usuario: document.getElementById("usuario").value,
+        codecs: document.getElementById("codecs").value,
+        transporte: document.getElementById("transporte").value,
+        puerto: document.getElementById("puerto").value,
+        rtpDesde: document.getElementById("rtp-desde").value,
+        rtpHasta: document.getElementById("rtp-hasta").value,
+        donde: document.getElementById("donde").value,
+        pbx: document.getElementById("pbx").value,
+        lista: document.getElementById("lista").value,
+      });
+      document.getElementById("aviso").textContent = dato.error || dato.aviso;
+      document.getElementById("salida").textContent = dato.texto || "";
+    }
+    document.getElementById("formulario").addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      pintar();
+    });
+    pintar();
+  </script>
+</body>
+</html>

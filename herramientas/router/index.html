@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Router nuevo RouterOS v7</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>Router nuevo RouterOS v7</h1>
+    <p class="que">Identidad, hora, DNS y los servicios. Winbox y SSH solo desde la red de administración. No lo aplica.</p>
+    <form id="formulario">
+      <div class="fila">
+        <div>
+          <label for="nombre">Nombre</label>
+          <input id="nombre" value="oficina">
+        </div>
+        <div>
+          <label for="red">Red de administración</label>
+          <input id="red" value="192.168.88.0/24">
+        </div>
+      </div>
+      <div class="fila">
+        <div>
+          <label for="dns1">DNS</label>
+          <input id="dns1" value="1.1.1.1">
+        </div>
+        <div>
+          <label for="dns2">DNS de reserva</label>
+          <input id="dns2" value="9.9.9.9">
+        </div>
+      </div>
+      <div class="fila">
+        <div>
+          <label for="ntp1">NTP</label>
+          <input id="ntp1" value="hora.roa.es">
+        </div>
+        <div>
+          <label for="ntp2">NTP de reserva</label>
+          <input id="ntp2" value="pool.ntp.org">
+        </div>
+      </div>
+      <div class="fila">
+        <div>
+          <label for="zona">Zona horaria</label>
+          <input id="zona" value="Europe/Madrid">
+        </div>
+        <div>
+          <label for="api">API</label>
+          <select id="api">
+            <option value="cerrada">Cerrada</option>
+            <option value="abierta">Abierta en esa red</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit">Generar</button>
+    </form>
+    <div class="resultado">
+      <pre id="aviso" class="aviso"></pre>
+      <pre id="salida"></pre>
+    </div>
+  </div>
+  <script src="router.js"></script>
+  <script>
+    function pintar() {
+      const dato = esqueletoRouterNuevo({
+        nombre: document.getElementById("nombre").value,
+        red: document.getElementById("red").value,
+        dns1: document.getElementById("dns1").value,
+        dns2: document.getElementById("dns2").value,
+        ntp1: document.getElementById("ntp1").value,
+        ntp2: document.getElementById("ntp2").value,
+        zona: document.getElementById("zona").value,
+        api: document.getElementById("api").value,
+      });
+      document.getElementById("aviso").textContent = dato.error || dato.aviso;
+      document.getElementById("salida").textContent = dato.texto || "";
+    }
+    document.getElementById("formulario").addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      pintar();
+    });
+    pintar();
+  </script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Netwatch RouterOS v7</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>Netwatch RouterOS v7</h1>
+    <p class="que">Vigila dos puertas. Si una cae, lo escribe en el log. Si lo pides, también desactiva las rutas que salen por ella. No lo aplica.</p>
+    <form id="formulario">
+      <div class="fila">
+        <div>
+          <label for="nombre-a">Nombre de la primera</label>
+          <input id="nombre-a" value="wan1">
+        </div>
+        <div>
+          <label for="ip-a">Puerta</label>
+          <input id="ip-a" value="203.0.113.1">
+        </div>
+      </div>
+      <div class="fila">
+        <div>
+          <label for="nombre-b">Nombre de la segunda</label>
+          <input id="nombre-b" value="wan2">
+        </div>
+        <div>
+          <label for="ip-b">Puerta</label>
+          <input id="ip-b" value="198.51.100.1">
+        </div>
+      </div>
+      <div class="fila">
+        <div>
+          <label for="intervalo">Cada cuánto</label>
+          <select id="intervalo">
+            <option value="10s">10 s</option>
+            <option value="30s">30 s</option>
+            <option value="1m">1 min</option>
+          </select>
+        </div>
+        <div>
+          <label for="desactivar">Al caer</label>
+          <select id="desactivar">
+            <option value="aviso">Solo avisar</option>
+            <option value="ruta">Avisar y desactivar la ruta</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit">Generar</button>
+    </form>
+    <div class="resultado">
+      <pre id="aviso" class="aviso"></pre>
+      <pre id="salida"></pre>
+    </div>
+  </div>
+  <script src="netwatch.js"></script>
+  <script>
+    function pintar() {
+      const dato = esqueletoNetwatch({
+        nombreA: document.getElementById("nombre-a").value,
+        a: document.getElementById("ip-a").value,
+        nombreB: document.getElementById("nombre-b").value,
+        b: document.getElementById("ip-b").value,
+        intervalo: document.getElementById("intervalo").value,
+        desactivar: document.getElementById("desactivar").value,
+      });
+      document.getElementById("aviso").textContent = dato.error || dato.aviso;
+      document.getElementById("salida").textContent = dato.texto || "";
+    }
+    document.getElementById("formulario").addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      pintar();
+    });
+    pintar();
+  </script>
+</body>
+</html>

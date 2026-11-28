@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WireGuard RouterOS v7</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>WireGuard RouterOS v7</h1>
+    <p class="que">Esqueleto de las dos sedes: interfaz, peer, dirección y la ruta de la LAN remota. Las claves son huecos. No lo aplica.</p>
+    <form id="formulario">
+      <div class="fila">
+        <div>
+          <label for="nombre-a">Lado A</label>
+          <input id="nombre-a" value="sede-a">
+        </div>
+        <div>
+          <label for="nombre-b">Lado B</label>
+          <input id="nombre-b" value="sede-b">
+        </div>
+      </div>
+      <label for="modo">Quién tiene IP pública</label>
+      <select id="modo">
+        <option value="ambas">Las dos</option>
+        <option value="solo-a">Solo A. B sale sin IP fija</option>
+        <option value="solo-b">Solo B. A sale sin IP fija</option>
+      </select>
+      <div class="fila">
+        <div>
+          <label for="publica-a">IP pública de A</label>
+          <input id="publica-a" value="203.0.113.10">
+        </div>
+        <div>
+          <label for="publica-b">IP pública de B</label>
+          <input id="publica-b" value="203.0.113.20">
+        </div>
+      </div>
+      <div class="fila">
+        <div>
+          <label for="tun-a">IP del túnel en A</label>
+          <input id="tun-a" value="10.255.0.1/30">
+        </div>
+        <div>
+          <label for="tun-b">IP del túnel en B</label>
+          <input id="tun-b" value="10.255.0.2/30">
+        </div>
+      </div>
+      <div class="fila">
+        <div>
+          <label for="lan-a">LAN de A</label>
+          <input id="lan-a" value="192.168.10.0/24">
+        </div>
+        <div>
+          <label for="lan-b">LAN de B</label>
+          <input id="lan-b" value="192.168.20.0/24">
+        </div>
+      </div>
+      <label for="puerto">Puerto</label>
+      <input id="puerto" value="13231">
+      <button type="submit">Generar</button>
+    </form>
+    <div class="resultado">
+      <pre id="aviso" class="aviso"></pre>
+      <pre id="lado-a"></pre>
+      <pre id="lado-b"></pre>
+    </div>
+  </div>
+  <script src="wireguard.js"></script>
+  <script>
+    function pintar() {
+      const dato = esqueletoWireguard({
+        nombreA: document.getElementById("nombre-a").value,
+        nombreB: document.getElementById("nombre-b").value,
+        modo: document.getElementById("modo").value,
+        publicaA: document.getElementById("publica-a").value,
+        publicaB: document.getElementById("publica-b").value,
+        tunA: document.getElementById("tun-a").value,
+        tunB: document.getElementById("tun-b").value,
+        lanA: document.getElementById("lan-a").value,
+        lanB: document.getElementById("lan-b").value,
+        puerto: document.getElementById("puerto").value,
+      });
+      document.getElementById("aviso").textContent = dato.error || dato.aviso;
+      document.getElementById("lado-a").textContent = dato.ladoA || "";
+      document.getElementById("lado-b").textContent = dato.ladoB || "";
+    }
+    const publicas = { a: "203.0.113.10", b: "203.0.113.20" };
+    document.getElementById("modo").addEventListener("change", () => {
+      const modo = document.getElementById("modo").value;
+      const campoA = document.getElementById("publica-a");
+      const campoB = document.getElementById("publica-b");
+      campoA.disabled = modo === "solo-b";
+      campoB.disabled = modo === "solo-a";
+      if (modo === "solo-b") campoA.value = "";
+      else if (!campoA.value) campoA.value = publicas.a;
+      if (modo === "solo-a") campoB.value = "";
+      else if (!campoB.value) campoB.value = publicas.b;
+      pintar();
+    });
+    document.getElementById("formulario").addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      pintar();
+    });
+    pintar();
+  </script>
+</body>
+</html>

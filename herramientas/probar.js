@@ -24,6 +24,13 @@ cargar("ipsec/ipsec.js");
 cargar("pcq/pcq.js");
 cargar("diff/diff.js");
 cargar("canary/canary.js");
+cargar("wireguard/wireguard.js");
+cargar("solapes/solapes.js");
+cargar("listas/listas.js");
+cargar("router/router.js");
+cargar("netwatch/netwatch.js");
+cargar("sip/sip.js");
+cargar("limpiar/limpiar.js");
 
 const red = describirRed("192.168.88.1/24");
 assert.strictEqual(red.red, "192.168.88.0");
@@ -296,5 +303,141 @@ assert.ok(fichero.texto.includes("no llama a nadie"));
 assert.ok(generarCanario({ token: "abc123def456gh78", aviso: "javascript:alert(1)", tipo: "enlace" }).error);
 assert.ok(generarCanario({ token: "corto", aviso: "https://ejemplo.test", tipo: "enlace" }).error);
 assert.ok(generarCanario({ token: "abc123def456gh78", aviso: "https://ejemplo.test", tipo: "enlace", parametro: "1id" }).error);
+
+const wg = esqueletoWireguard({
+  nombreA: "sede-a",
+  nombreB: "sede-b",
+  modo: "ambas",
+  publicaA: "203.0.113.10",
+  publicaB: "203.0.113.20",
+  tunA: "10.255.0.1/30",
+  tunB: "10.255.0.2/30",
+  lanA: "192.168.10.5/24",
+  lanB: "192.168.20.9/24",
+  puerto: "13231",
+});
+assert.strictEqual(wg.error, "");
+assert.ok(wg.ladoA.includes('private-key="PEGAR-PRIVADA-DE-A"'));
+assert.ok(wg.ladoA.includes('public-key="PEGAR-PUBLICA-DE-B"'));
+assert.ok(wg.ladoA.includes("allowed-address=10.255.0.2/32,192.168.20.0/24"));
+assert.ok(wg.ladoA.includes("endpoint-address=203.0.113.20"));
+assert.ok(wg.ladoA.includes("disabled=yes dst-address=192.168.20.0/24"));
+assert.ok(wg.ladoB.includes('public-key="PEGAR-PUBLICA-DE-A"'));
+assert.ok(wg.ladoA.includes('comment="wireguard"'));
+const detras = esqueletoWireguard({
+  nombreA: "sede-a",
+  nombreB: "sede-b",
+  modo: "solo-a",
+  publicaA: "203.0.113.10",
+  publicaB: "",
+  tunA: "10.255.0.1/30",
+  tunB: "10.255.0.2/30",
+  lanA: "192.168.10.0/24",
+  lanB: "192.168.20.0/24",
+  puerto: "13231",
+});
+assert.ok(!detras.ladoA.includes("endpoint-address="));
+assert.ok(detras.ladoB.includes("endpoint-address=203.0.113.10"));
+assert.ok(detras.ladoB.includes("persistent-keepalive=25s"));
+assert.ok(!detras.ladoB.includes('comment="wireguard"'));
+assert.ok(esqueletoWireguard({
+  nombreA: "sede-a",
+  nombreB: "sede-b",
+  modo: "ambas",
+  publicaA: "203.0.113.10",
+  publicaB: "203.0.113.20",
+  tunA: "10.255.0.1/30",
+  tunB: "10.255.0.2/30",
+  lanA: "192.168.0.0/16",
+  lanB: "192.168.20.0/24",
+  puerto: "13231",
+}).error);
+
+const solapes = solaparRedes("192.168.0.0/16\n192.168.88.8/24\n10.0.0.0/24\n");
+assert.ok(solapes.texto.includes("192.168.0.0/16 contiene a 192.168.88.0/24"));
+assert.ok(solapes.texto.includes("No se tocan"));
+assert.ok(solapes.texto.includes("10.0.0.0/24"));
+assert.ok(solaparRedes("192.168.88.0/24\n192.168.88.5/24").texto.includes("está repetida"));
+assert.ok(solaparRedes("10.0.0.0/24\nno-es-red").error);
+assert.ok(solaparRedes("10.0.0.0/24").error);
+
+const lista = listaDirecciones({
+  nombre: "clientes",
+  timeout: "1d",
+  texto: "192.168.88.10 # oficina\n192.168.88.5/24\n10.0.0.1-10.0.0.3\n10.0.0.1\n",
+});
+assert.ok(lista.texto.includes('address=192.168.88.10 comment="oficina" timeout=1d'));
+assert.ok(lista.texto.includes("address=192.168.88.0/24"));
+assert.ok(lista.texto.includes("address=10.0.0.1"));
+assert.ok(lista.texto.includes("address=10.0.0.3"));
+assert.ok(lista.aviso.includes("repetidas"));
+assert.ok(listaDirecciones({ nombre: "clientes", texto: "10.0.0.0-10.0.1.255" }).error);
+
+const router = esqueletoRouterNuevo({
+  nombre: "oficina",
+  red: "192.168.88.20/24",
+  dns1: "1.1.1.1",
+  dns2: "9.9.9.9",
+  ntp1: "hora.roa.es",
+  ntp2: "192.168.88.1",
+  zona: "Europe/Madrid",
+  api: "cerrada",
+});
+assert.ok(router.texto.includes('set name="oficina"'));
+assert.ok(router.texto.includes("set winbox address=192.168.88.0/24 disabled=no"));
+assert.ok(router.texto.includes("set ssh address=192.168.88.0/24 disabled=no"));
+assert.ok(router.texto.includes("set api disabled=yes"));
+assert.ok(router.texto.includes("allow-remote-requests=no"));
+assert.ok(router.texto.includes("add address=hora.roa.es"));
+const conApi = esqueletoRouterNuevo({
+  nombre: "oficina",
+  red: "10.0.0.0/24",
+  dns1: "1.1.1.1",
+  dns2: "9.9.9.9",
+  ntp1: "pool.ntp.org",
+  ntp2: "pool.ntp.org",
+  zona: "Europe/Madrid",
+  api: "abierta",
+});
+assert.ok(conApi.texto.includes("set api address=10.0.0.0/24 disabled=no"));
+assert.ok(esqueletoRouterNuevo({ nombre: "oficina", red: "lan", dns1: "1.1.1.1", dns2: "9.9.9.9", ntp1: "hora.roa.es", ntp2: "pool.ntp.org", zona: "Europe/Madrid" }).error);
+
+const reloj = esqueletoNetwatch({ a: "203.0.113.1", b: "198.51.100.1", nombreA: "wan1", nombreB: "wan2", intervalo: "10s", desactivar: "aviso" });
+assert.ok(reloj.texto.includes('down-script=":log warning \\"wan1 caida\\""'));
+assert.ok(!reloj.texto.includes("/ip route"));
+const conRuta = esqueletoNetwatch({ a: "203.0.113.1", b: "198.51.100.1", intervalo: "30s", desactivar: "ruta" });
+assert.ok(conRuta.texto.includes("/ip route disable [find gateway=203.0.113.1]"));
+assert.ok(conRuta.texto.includes("/ip route enable [find gateway=198.51.100.1]"));
+assert.ok(esqueletoNetwatch({ a: "203.0.113.1", b: "203.0.113.1", intervalo: "10s" }).error);
+
+const sip = esqueletoSip({
+  host: "203.0.113.50",
+  usuario: "34910000000",
+  codecs: "alaw, g722, alaw",
+  transporte: "udp",
+  puerto: "5060",
+  rtpDesde: "10000",
+  rtpHasta: "20000",
+  donde: "router",
+  lista: "WAN",
+});
+assert.ok(sip.texto.includes("# codecs=alaw,g722"));
+assert.ok(sip.texto.includes("src-address=203.0.113.50"));
+assert.ok(sip.texto.includes("set sip disabled=yes"));
+assert.ok(sip.texto.includes('comment="sip-rtp"'));
+const porNombre = esqueletoSip({ host: "sip.operador.test", usuario: "ext", codecs: "ulaw", donde: "detras", pbx: "192.168.88.10" });
+assert.ok(!porNombre.texto.includes("src-address="));
+assert.ok(porNombre.texto.includes("to-addresses=192.168.88.10"));
+assert.ok(porNombre.aviso.includes("nombre"));
+assert.ok(esqueletoSip({ host: "203.0.113.50", usuario: "ext", codecs: "g711" }).error);
+
+const limpio = limpiarExport('/user\r\nadd name=admin password=secreto group=full\n/interface wireguard\nadd private-key="abc 123" public-key="VISIBLE" ipsec-secret="clave larga"\n');
+assert.strictEqual(limpio.quitados, 3);
+assert.ok(limpio.texto.includes('password="QUITADO"'));
+assert.ok(limpio.texto.includes('private-key="QUITADO"'));
+assert.ok(limpio.texto.includes('public-key="VISIBLE"'));
+assert.ok(limpio.texto.includes('ipsec-secret="QUITADO"'));
+assert.strictEqual(limpiarExport("add name=ether1 comment=hola").quitados, 0);
+assert.ok(limpiarExport("   ").error);
 
 console.log("ok");

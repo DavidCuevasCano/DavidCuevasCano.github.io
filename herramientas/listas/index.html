@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Listas de direcciones RouterOS v7</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>Listas de direcciones RouterOS v7</h1>
+    <p class="que">Pega IPs, redes o un rango corto. Sale el address-list para revisar. Un rango de más de 256 direcciones no se abre: ahí cabe una red.</p>
+    <form id="formulario">
+      <div class="fila">
+        <div>
+          <label for="nombre">Nombre de la lista</label>
+          <input id="nombre" value="clientes">
+        </div>
+        <div>
+          <label for="timeout">Tiempo, si caduca</label>
+          <input id="timeout" value="" placeholder="1d">
+        </div>
+      </div>
+      <label for="texto">Direcciones</label>
+      <textarea id="texto" spellcheck="false">192.168.88.10 # oficina
+192.168.88.0/24
+10.0.0.1-10.0.0.3</textarea>
+      <button type="submit">Generar</button>
+    </form>
+    <div class="resultado">
+      <pre id="aviso" class="aviso"></pre>
+      <pre id="salida"></pre>
+    </div>
+  </div>
+  <script src="listas.js"></script>
+  <script>
+    function pintar() {
+      const dato = listaDirecciones({
+        nombre: document.getElementById("nombre").value,
+        timeout: document.getElementById("timeout").value,
+        texto: document.getElementById("texto").value,
+      });
+      document.getElementById("aviso").textContent = dato.error || dato.aviso;
+      document.getElementById("salida").textContent = dato.texto || "";
+    }
+    document.getElementById("formulario").addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      pintar();
+    });
+    pintar();
+  </script>
+</body>
+</html>
