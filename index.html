@@ -37,7 +37,7 @@
     }
     a { color: var(--blue); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
     a:hover { color: var(--cyan); }
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 1.4rem 1rem 2.5rem; }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 1.4rem 1rem 2.5rem; }
     .ide {
       display: grid;
       grid-template-columns: 220px 1fr;
@@ -177,6 +177,36 @@
       font-family: "IBM Plex Mono", ui-monospace, monospace;
     }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+    .tarjetas {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr));
+      gap: 0.55rem;
+    }
+    .tarjeta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+      min-width: 0;
+      padding: 0.65rem 0.75rem 0.72rem;
+      background: #0c1117;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: inherit;
+      text-decoration: none;
+    }
+    .tarjeta:hover, .tarjeta:focus-visible {
+      border-color: var(--amber);
+      background: var(--panel-2);
+    }
+    .tarjeta strong {
+      color: var(--amber);
+      font: 600 0.92rem/1.25 "IBM Plex Mono", ui-monospace, monospace;
+    }
+    .tarjeta span {
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.35;
+    }
     .clave { color: var(--blue); font-family: "IBM Plex Mono", ui-monospace, monospace; }
     .status {
       display: flex;
@@ -193,7 +223,7 @@
       .side { border-right: 0; border-bottom: 1px solid var(--line); }
       .side nav { display: flex; gap: 0.25rem; overflow: auto; }
       .side a { white-space: nowrap; }
-      .grid { grid-template-columns: 1fr; }
+      .grid, .tarjetas { grid-template-columns: 1fr; }
       .status { display: none; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -243,10 +273,8 @@
           </header>
 
           <h2 id="herramientas"><span>ls</span> herramientas/</h2>
-          <div id="lista-herramientas">
-            <article>
-              <p class="vacio">// la carpeta está vacía</p>
-            </article>
+          <div class="tarjetas" id="lista-herramientas">
+            <p class="vacio">// la carpeta está vacía</p>
           </div>
 
           <h2 id="experiencia"><span>export</span> experiencia</h2>
@@ -334,17 +362,14 @@
         lista.replaceChildren();
         for (const herramienta of herramientas) {
           if (!herramienta || typeof herramienta.nombre !== "string") continue;
-          const ficha = document.createElement("article");
-          ficha.className = "ahora";
-          const titulo = document.createElement("h3");
-          const enlace = document.createElement("a");
-          enlace.href = herramienta.href || "#";
-          enlace.textContent = herramienta.nombre;
-          titulo.append(enlace);
+          const ficha = document.createElement("a");
+          ficha.className = "tarjeta";
+          ficha.href = herramienta.href || "#";
+          const titulo = document.createElement("strong");
+          titulo.textContent = herramienta.nombre;
           ficha.append(titulo);
           if (herramienta.resumen) {
-            const linea = document.createElement("p");
-            linea.className = "cuando";
+            const linea = document.createElement("span");
             linea.textContent = herramienta.resumen;
             ficha.append(linea);
           }
