@@ -18,5 +18,30 @@
     "nombre": "Generador de túnel",
     "resumen": "Esqueleto IPIP, EoIP o L2TP de los dos extremos, para revisar antes de aplicarlo.",
     "href": "herramientas/tunel/"
+  },
+  {
+    "nombre": "Coste OSPF",
+    "resumen": "Pasa Mbps a coste de interfaz y escribe el esqueleto OSPF de RouterOS 7.",
+    "href": "herramientas/ospf/"
+  },
+  {
+    "nombre": "Pool DHCP",
+    "resumen": "Deja la puerta de enlace y el rango DHCP a partir de una LAN.",
+    "href": "herramientas/dhcp/"
+  },
+  {
+    "nombre": "Salida doble",
+    "resumen": "Dos rutas por defecto con distancia y check-gateway.",
+    "href": "herramientas/salida/"
+  },
+  {
+    "nombre": "Revisión de input",
+    "resumen": "Mira si la cadena input del export acepta lo establecido, tira los invalid y cierra el resto.",
+    "href": "herramientas/input/"
+  },
+  {
+    "nombre": "Lector de logs",
+    "resumen": "Saca protocolo, origen y destino de un log de firewall de RouterOS.",
+    "href": "herramientas/logs/"
   }
 ]

@@ -11,6 +11,11 @@ cargar("calculadora/red.js");
 cargar("firewall/reglas.js");
 cargar("cabeceras/revisar.js");
 cargar("tunel/generar.js");
+cargar("ospf/ospf.js");
+cargar("dhcp/dhcp.js");
+cargar("salida/salida.js");
+cargar("input/revisar-input.js");
+cargar("logs/logs.js");
 
 const red = describirRed("192.168.88.1/24");
 assert.strictEqual(red.red, "192.168.88.0");
@@ -75,5 +80,35 @@ const l2tp = generarTunel({
 assert.ok(l2tp.ladoA.includes('password="CAMBIA-ESTA-CLAVE"'));
 assert.ok(l2tp.ladoB.includes("service=l2tp"));
 assert.ok(l2tp.aviso.includes("IPsec"));
+
+const ospf = esqueletoOspf({ mbps: "1000", routerId: "10.255.0.1", interfaz: "ether1", nombre: "v2inst" });
+assert.strictEqual(costeOspf("100").coste, 1);
+assert.strictEqual(costeOspf("10").coste, 10);
+assert.ok(ospf.texto.includes("cost=1"));
+assert.ok(ospf.texto.includes("router-id=10.255.0.1"));
+
+const pool = poolDhcp("192.168.88.1/24", "lan");
+assert.ok(pool.texto.includes("ranges=192.168.88.2-192.168.88.254"));
+assert.ok(pool.texto.includes("gateway=192.168.88.1"));
+assert.ok(poolDhcp("10.0.0.1/32", "lan").error);
+
+const doble = salidaDoble({ principal: "192.168.1.1", reserva: "192.168.2.1", distancia1: "1", distancia2: "2" });
+assert.ok(doble.texto.includes("distance=1"));
+assert.ok(doble.texto.includes("check-gateway=ping"));
+assert.ok(salidaDoble({ principal: "192.168.1.1", reserva: "192.168.2.1", distancia1: "2", distancia2: "2" }).error);
+
+const revision = revisarInput(`
+/ip firewall filter
+add action=accept chain=input connection-state=established,related
+add action=drop chain=input connection-state=invalid
+add action=drop chain=input
+`);
+assert.ok(revision.filas.every((fila) => fila.estado === "ok"));
+const coja = revisarInput("/ip firewall filter\nadd action=accept chain=input protocol=icmp\n");
+assert.ok(coja.filas.some((fila) => fila.estado === "falta"));
+
+const logs = leerLogs("firewall,info input: in:ether1 out:(unknown 0), proto TCP (SYN), 203.0.113.8:51514->192.168.88.1:22, len 60");
+assert.strictEqual(logs.filas[0].texto, "TCP  203.0.113.8:51514 → 192.168.88.1:22  entrada ether1");
+assert.strictEqual(leerLogs("hola").filas[0].ok, false);
 
 console.log("ok");

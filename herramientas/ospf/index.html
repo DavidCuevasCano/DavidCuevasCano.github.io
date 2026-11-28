@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coste OSPF</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>Coste OSPF</h1>
+    <p class="que">Pasa una velocidad a coste de interfaz y escribe el esqueleto de RouterOS 7. No lo aplica.</p>
+    <form id="formulario">
+      <div class="fila">
+        <div>
+          <label for="mbps">Velocidad del enlace, en Mbps</label>
+          <input id="mbps" value="1000">
+        </div>
+        <div>
+          <label for="router-id">router-id</label>
+          <input id="router-id" value="10.255.0.1">
+        </div>
+      </div>
+      <div class="fila">
+        <div>
+          <label for="interfaz">Interfaz</label>
+          <input id="interfaz" value="ether1">
+        </div>
+        <div>
+          <label for="nombre">Nombre de la instancia</label>
+          <input id="nombre" value="v2inst">
+        </div>
+      </div>
+      <button type="submit">Calcular</button>
+    </form>
+    <div class="resultado">
+      <pre id="aviso" class="aviso"></pre>
+      <pre id="salida"></pre>
+    </div>
+  </div>
+  <script src="ospf.js"></script>
+  <script>
+    function pintar() {
+      const dato = esqueletoOspf({
+        mbps: document.getElementById("mbps").value,
+        routerId: document.getElementById("router-id").value,
+        interfaz: document.getElementById("interfaz").value,
+        nombre: document.getElementById("nombre").value,
+      });
+      document.getElementById("aviso").textContent = dato.error || dato.aviso;
+      document.getElementById("salida").textContent = dato.texto || "";
+    }
+    document.getElementById("formulario").addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      pintar();
+    });
+    pintar();
+  </script>
+</body>
+</html>
