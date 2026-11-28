@@ -873,12 +873,23 @@ assert.ok(convertirUnidades({ cantidad: "-1", desde: "mbps" }).error);
 
 const portada = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 assert.ok(portada.includes('href="herramientas/"'));
+assert.ok(portada.includes('href="herramientas/guia/"'));
 assert.ok(!portada.includes("tarjetaHerramienta"));
 const indice = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 assert.ok(indice.includes("catalogo.json"));
 assert.ok(indice.includes("Esqueletos y lecturas de RouterOS v7"));
 assert.ok(indice.includes("No se conecta a ningún equipo."));
 assert.ok(indice.includes('id="busca"'));
+assert.ok(indice.includes('href="guia/"'));
+const guia = fs.readFileSync(path.join(__dirname, "guia", "index.html"), "utf8");
+assert.ok(guia.includes("No está aplicado"));
+for (const seccion of JSON.parse(fs.readFileSync(path.join(__dirname, "catalogo.json"), "utf8")).secciones) {
+  for (const herramienta of seccion.herramientas) {
+    const carpeta = herramienta.href.replace(/^herramientas\//, "").replace(/\/$/, "");
+    if (carpeta === "guia") continue;
+    assert.ok(guia.includes(`href="../${carpeta}/"`), carpeta);
+  }
+}
 
 const catalogo = JSON.parse(fs.readFileSync(path.join(__dirname, "catalogo.json"), "utf8"));
 assert.deepStrictEqual(catalogo.secciones.map((seccion) => seccion.nombre), ["MikroTik", "Alertas", "Revisión", "Desarrollo"]);

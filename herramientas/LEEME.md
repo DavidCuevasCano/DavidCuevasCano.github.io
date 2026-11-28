@@ -1,6 +1,6 @@
 # Herramientas
 
-El perfil enlaza `herramientas/`. Esa página lee `catalogo.json` y separa las fichas en MikroTik, Alertas, Revisión y Desarrollo.
+El perfil enlaza `herramientas/`. Esa página lee `catalogo.json` y separa las fichas en MikroTik, Alertas, Revisión y Desarrollo. La guía desde cero está en `guia/`.
 
 ```json
 {

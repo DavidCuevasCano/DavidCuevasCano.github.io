@@ -3,6 +3,7 @@
     {
       "nombre": "MikroTik",
       "herramientas": [
+        { "nombre": "Guía desde cero", "resumen": "Del primer arranque de un RouterOS v7 al uso de cada herramienta.", "href": "herramientas/guia/" },
         { "nombre": "Calculadora RouterOS v7", "resumen": "Máscara, rango, broadcast y el /32 de un enlace.", "href": "herramientas/calculadora/" },
         { "nombre": "Partir una red", "resumen": "Un prefijo más largo. Cada trozo con su red, máscara y broadcast.", "href": "herramientas/partir/" },
         { "nombre": "Solapes de redes", "resumen": "Pegas varias redes y marca cuáles se pisan.", "href": "herramientas/solapes/" },

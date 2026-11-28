@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guía desde cero · MikroTik</title>
+  <meta name="description" content="Del primer arranque de un RouterOS v7 al uso de cada herramienta de esta web.">
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500,600|ibm-plex-sans:400,500,600" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07090d;
+      --panel: #10151c;
+      --line: #2a3442;
+      --ink: #e8eef6;
+      --muted: #8b9bb0;
+      --amber: #f0c674;
+      --green: #9ece6a;
+      --blue: #7aa2f7;
+      --cyan: #7dcfff;
+      --comment: #6b7c93;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+      background:
+        radial-gradient(900px 420px at 10% -10%, rgba(122, 162, 247, 0.16), transparent 60%),
+        var(--bg);
+      line-height: 1.55;
+    }
+    a { color: var(--cyan); }
+    .wrap { max-width: 46rem; margin: 0 auto; padding: 1.4rem 1rem 4rem; }
+    .vuelta {
+      color: var(--comment);
+      font: 500 0.85rem/1 "IBM Plex Mono", ui-monospace, monospace;
+      text-decoration: none;
+    }
+    h1 {
+      margin: 0.8rem 0 0;
+      color: var(--amber);
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: clamp(1.7rem, 4vw, 2.4rem);
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+    }
+    .que { color: #d5deea; }
+    h2 {
+      margin: 2.2rem 0 0.6rem;
+      color: var(--cyan);
+      font: 600 0.82rem/1.3 "IBM Plex Mono", ui-monospace, monospace;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      scroll-margin-top: 1rem;
+    }
+    h3 { margin: 1.35rem 0 0.35rem; font-size: 1.05rem; }
+    h3 a { color: var(--amber); text-decoration: none; }
+    h3 a:hover { text-decoration: underline; }
+    p { margin: 0.45rem 0; }
+    ol, ul { margin: 0.4rem 0 0.8rem; padding-left: 1.2rem; }
+    li { margin: 0.28rem 0; }
+    code {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 0.88em;
+      color: var(--green);
+    }
+    .indice {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin: 1rem 0 0;
+    }
+    .indice a {
+      padding: 0.25rem 0.55rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--panel);
+      color: var(--cyan);
+      font: 500 0.78rem/1.3 "IBM Plex Mono", ui-monospace, monospace;
+      text-decoration: none;
+    }
+    .nota {
+      margin: 1rem 0;
+      padding: 0.8rem 0.9rem;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--amber);
+      border-radius: 10px;
+      background: var(--panel);
+      color: #d5deea;
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    @media print {
+      body { background: #fff; color: #111; }
+      a { color: #111; }
+      .vuelta, .indice { display: none; }
+      h1, h2, h3 a, code { color: #111; }
+      .nota { border-color: #111; background: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../">← herramientas/</a>
+    <h1>Guía desde cero</h1>
+    <p class="que">Un RouterOS v7 recién sacado de la caja, y después cada herramienta de esta web en el momento en que hace falta. Las herramientas no entran en el router: escriben un texto para leerlo y, si cuadra, pegarlo.</p>
+    <nav class="indice" aria-label="Capítulos">
+      <a href="#arranque">Arranque</a>
+      <a href="#redes">Redes</a>
+      <a href="#lan">LAN</a>
+      <a href="#salida">Salida</a>
+      <a href="#firewall">Firewall</a>
+      <a href="#vpn">VPN</a>
+      <a href="#voz">Voz</a>
+      <a href="#vigilancia">Vigilancia</a>
+      <a href="#export">Export</a>
+      <a href="#servicios">Servicios</a>
+      <a href="#puesto">Puesto</a>
+    </nav>
+    <p class="nota">Cada esqueleto lleva la línea <code># RouterOS v7. No está aplicado.</code> Donde veas <code>CAMBIA-ESTA-CLAVE</code> o <code>PEGAR-PRIVADA</code>, eso se sustituye en el router, con una clave tuya, y no se deja el ejemplo.</p>
+
+    <h2 id="arranque">1. El primer encendido</h2>
+    <p>Conectas un cable del puerto de la LAN del router a tu equipo. En Winbox, la pestaña Neighbors lo ve por MAC aunque aún no tenga la IP que esperas. Si no aparece, prueba <code>192.168.88.1</code>. El usuario es <code>admin</code>. La clave es la del adhesivo del equipo. En un router viejo que aún entra sin clave, la cambias en ese mismo acceso.</p>
+    <ol>
+      <li>Cambia la clave de <code>admin</code> y anota el nombre que va a tener el router.</li>
+      <li>Abre <a href="../router/">Router nuevo</a>. Identidad, zona <code>Europe/Madrid</code>, dos NTP, dos DNS y la red desde la que administrarás, por ejemplo <code>192.168.88.0/24</code>. El texto apaga telnet, FTP, la web y el descubrimiento MAC, y deja Winbox y SSH solo hacia esa red. La API queda cerrada salvo que marques que la quieres.</li>
+      <li>Lo lees en el terminal de Winbox, línea a línea, y lo pegas. La clave de admin no sale de esta herramienta: esa ya la cambiaste a mano.</li>
+      <li><code>/system resource print</code> va a <a href="../recursos/">Recursos</a>. Tiene que ser versión 7. Ahí ves uptime y CPU.</li>
+      <li><code>/ip service print</code> va a <a href="../servicios/">Revisión de servicios</a>. Winbox, API, FTP o la web abiertos a cualquiera salen como falta.</li>
+      <li><code>/user print</code> va a <a href="../usuarios/">Usuarios</a>. Marca el grupo <code>full</code> y los nombres que parecen de API. La contraseña no se repite.</li>
+      <li>Si más adelante miras el banner del SSH, <a href="../banner/">Banner SSH</a> separa protocolo y software del texto pegado. No abre conexión. El número de puerto, si dudas, está en <a href="../puertos/">Puertos</a>: 8291 es Winbox, 22 es SSH, 8728 es la API.</li>
+    </ol>
+
+    <h2 id="redes">2. Dibujar las redes antes de asignarlas</h2>
+    <p>Antes de crear bridges y direcciones, cierra el plan en papel. Una red por uso: administración, voz, invitados, servidores.</p>
+    <h3><a href="../calculadora/">Calculadora</a></h3>
+    <p>Escribes <code>192.168.88.1/24</code> o la IP con máscara. Devuelve red, máscara, broadcast, primer y último host, y el <code>/32</code> de un enlace punto a punto.</p>
+    <h3><a href="../partir/">Partir una red</a></h3>
+    <p>Un <code>/24</code> de la oficina se trocea en <code>/26</code> o <code>/28</code>. Cada trozo sale con su red, su máscara y su broadcast. El tope son 64 trozos: si pides más, acercas el prefijo.</p>
+    <h3><a href="../solapes/">Solapes</a></h3>
+    <p>Pegas la lista de redes, una por línea. Marca las que se contienen o se pisan. Dos sedes con el mismo <code>192.168.1.0/24</code> no van a poder verse por VPN.</p>
+    <h3><a href="../ipv6/">Calculadora IPv6</a></h3>
+    <p>Cuando el direccionamiento lleva IPv6, <code>2001:db8::1/64</code> da dirección, red, primera y última. Acepta <code>::</code>. Los cuatro números de IPv4 se quedan en la calculadora de arriba.</p>
+    <h3><a href="../unidades/">Mbps y MB/s</a></h3>
+    <p>La línea del operador viene en megabits. Las colas y los discos se piensan en megabytes. 100 Mbps son 12,5 MB/s. Úsalo antes de repartir el ancho con PCQ.</p>
+
+    <h2 id="lan">3. La LAN</h2>
+    <h3><a href="../interfaces/">Interfaces</a></h3>
+    <p><code>/interface print terse</code> marca las bocas que no están running. Una que tiene que enlazar y sale apagada se mira antes de echarle la culpa al firewall.</p>
+    <h3><a href="../vecinos/">Vecinos</a></h3>
+    <p><code>/ip neighbor print</code> saca interfaz, dirección, MAC e identidad del equipo de al lado. Sirve para confirmar que estás en el puerto que crees.</p>
+    <h3><a href="../dhcp/">Pool DHCP</a></h3>
+    <p>Pool, red y, si hace falta, dos rutas por defecto con <code>check-gateway</code>. Revisas el rango para que no pise la IP del propio router ni las reservas.</p>
+    <h3><a href="../leases/">Leases</a></h3>
+    <p><code>/ip dhcp-server lease print terse</code> lista IP, MAC, nombre y si está bound. Un equipo que no pasa de waiting no tiene dirección todavía.</p>
+    <h3><a href="../dns/">DNS estático</a></h3>
+    <p>Una línea por nombre: <code>pbx.lan 192.168.88.10</code>. Sale <code>/ip dns static</code>. No enciende el DNS del router; eso, en el router nuevo, queda con <code>allow-remote-requests=no</code> salvo que decidas servirlo a la LAN a propósito.</p>
+    <h3><a href="../vlan/">VLAN</a></h3>
+    <p>Trunk y puertos de acceso sobre un bridge con <code>vlan-filtering</code>. Cada VLAN con su ID y su interfaz. Se revisa qué boca es trunk y cuál es acceso antes de pegarlo: un trunk mal puesto deja a la oficina sin red.</p>
+    <h3><a href="../bonding/">Bonding</a></h3>
+    <p>Dos o más bocas en <code>802.3ad</code> hacia el mismo switch, a la misma velocidad. El texto crea el bonding con <code>layer-2-and-3</code>. Las bocas tienen que existir y no estar ya esclavas de otro sitio.</p>
+    <h3><a href="../vrrp/">VRRP</a></h3>
+    <p>Dos routers y una IP virtual. Manda el de mayor prioridad. Cada lado lleva su IP propia, distinta de la virtual y de la del otro. Primero se crea la interfaz VRRP y después se ponen las direcciones.</p>
+
+    <h2 id="salida">4. Salir a Internet</h2>
+    <h3><a href="../pppoe/">PPPoE</a></h3>
+    <p>Si el operador entrega la línea por PPPoE, el modo cliente escribe el cliente con ruta por defecto y DNS del peer. El modo servidor es para dar acceso tú: pool, perfil y un secreto de ejemplo. La clave del secreto se cambia.</p>
+    <h3><a href="../rutas/">Rutas</a></h3>
+    <p><code>/ip route print</code> donde el destino es <code>0.0.0.0/0</code>. Saca la puerta, la distance y si falta <code>check-gateway</code>. Dos salidas sin check-gateway se quedan las dos activas cuando una se muere y el tráfico se pierde en silencio.</p>
+    <h3><a href="../policy/">Policy routing</a></h3>
+    <p>Una LAN concreta sale por otra puerta, sin cambiar la ruta de <code>main</code>. Marca el origen y la tabla. Sirve para un invitado que no debe usar la misma salida que la voz.</p>
+    <h3><a href="../pcc/">Balanceo PCC</a></h3>
+    <p>Reparte las conexiones de la LAN entre dos WAN. Las interfaces y las puertas tienen que ser distintas. Las rutas de <code>main</code> quedan de respaldo. El aviso recuerda el fasttrack.</p>
+    <h3><a href="../fasttrack/">Fasttrack y PCC</a></h3>
+    <p>Pegas el export. Si hay <code>action=fasttrack-connection</code> activo y un <code>per-connection-classifier</code>, el fasttrack se salta el mangle y el balanceo no reparte. O quitas el fasttrack en ese tráfico, o no usas PCC.</p>
+    <h3><a href="../dstnat/">dst-nat</a></h3>
+    <p>Publica un puerto hacia un equipo de dentro y escribe la regla de forward que le corresponde. Protocolo, puerto público, IP interna y puerto interno.</p>
+    <h3><a href="../hairpin/">Hairpin NAT</a></h3>
+    <p>Desde la LAN, llegar a ese equipo usando la IP pública. Hace el dst-nat y el masquerade de la LAN hacia el host interno. La IP pública y la interna son distintas.</p>
+    <h3><a href="../nat/">Revisión de NAT</a></h3>
+    <p>Pegas las reglas que ya tienes. Un masquerade sin <code>src-address</code> esconde cualquier origen que salga por esa boca. Un dst-nat sin un forward <code>connection-nat-state=dstnat</code> publica el puerto en NAT y el firewall lo tira igual.</p>
+    <h3><a href="../pcq/">Colas PCQ</a></h3>
+    <p>A partir del ancho de la línea, reparte bajada y subida de una LAN. Aquí entran los Mbps que convertiste antes. Es un esqueleto de colas, para ajustar los números a la línea real.</p>
+
+    <h2 id="firewall">5. El perímetro</h2>
+    <p>El orden sano de <code>input</code> es el que ya resume la revisión: aceptar lo establecido y relacionado, tirar los invalid y cerrar el resto. Lo que llegue de fuera a un puerto publicado va por <code>forward</code>, con el dst-nat de antes, no abriendo Winbox al mundo.</p>
+    <h3><a href="../input/">Revisión de input</a></h3>
+    <p>Pegas <code>/ip firewall filter</code>. Comprueba si input acepta lo establecido, tira los invalid y cierra lo que queda.</p>
+    <h3><a href="../origen/">Input sin origen</a></h3>
+    <p>Los <code>accept</code> de input que no llevan <code>src-address</code> ni se limitan al tráfico de vuelta. Un Winbox aceptado a cualquier origen sale aquí aunque la otra revisión esté en verde.</p>
+    <h3><a href="../firewall/">Lector de firewall</a></h3>
+    <p>Traduce el export: qué entra, qué sale y qué regla lo corta. Úsalo cuando el síntoma es «no llega» y ya tienes muchas reglas.</p>
+    <h3><a href="../listas/">Listas de direcciones</a></h3>
+    <p>IPs, redes o un rango corto, escritos como <code>address-list</code>. El rango largo no entra: se parte o se escribe como red. El timeout, si lo pones, es del estilo <code>1d</code>.</p>
+    <h3><a href="../logs/">Logs de firewall</a></h3>
+    <p>Una línea de log de firewall: protocolo, origen y destino. Para leer una ráfaga, no para activar el log de todas las reglas a la vez.</p>
+
+    <h2 id="vpn">6. Unir sedes</h2>
+    <p>Eliges un túnel. Las dos LAN tienen que haber pasado por Solapes. Las claves y las privadas se pegan en el router y no se mandan en el export.</p>
+    <h3><a href="../wireguard/">WireGuard</a></h3>
+    <p>Las dos sedes: interfaz, peer, dirección y la ruta de la LAN remota. Las claves van como <code>PEGAR-PRIVADA</code> y <code>PEGAR-PUBLICA</code>. La ruta de la LAN remota puede ir desactivada si <code>allowed-address</code> ya la mete. El firewall del túnel se escribe en el lado que tiene IP pública.</p>
+    <h3><a href="../openvpn/">OpenVPN</a></h3>
+    <p>Servidor y cliente, UDP, <code>aes256-gcm</code>. El certificado tiene que existir ya en el router. El cliente no se lleva la ruta por defecto salvo que lo pidas tú en el texto. La clave de usuario es un ejemplo.</p>
+    <h3><a href="../tunel/">Túnel</a></h3>
+    <p>IPIP, EoIP o L2TP de los dos extremos, para revisar antes de aplicarlo. EoIP une capas 2. IPIP y L2TP unen capas 3.</p>
+    <h3><a href="../ipsec/">IPsec del L2TP</a></h3>
+    <p>Envuelve el L2TP de las dos sedes y deja de aceptar el túnel en claro. Sin esta capa, el L2TP viaja expuesto.</p>
+    <h3><a href="../certificado/">Certificado</a></h3>
+    <p>Antes de fiarte del certificado del OpenVPN o del www-ssl, pegas el PEM o la salida de <code>openssl</code>. Enseña el nombre y si sigue en fecha o está caducado.</p>
+    <h3><a href="../ospf/">OSPF</a></h3>
+    <p>Cuando ya hay más de un router dentro de la misma organización y las redes son estables. Instancia, área, costes y una plantilla por interfaz. No sustituye a la ruta por defecto hacia el operador: esa sigue siendo la salida a Internet.</p>
+
+    <h2 id="voz">7. La voz</h2>
+    <h3><a href="../helper/">Helper SIP</a></h3>
+    <p><code>/ip firewall service-port print</code>. Si el helper <code>sip</code> sigue activo, RouterOS reescribe la señalización y las llamadas se cortan. Tiene que salir apagado antes de dar de alta la troncal.</p>
+    <h3><a href="../sip/">Troncal SIP</a></h3>
+    <p>Ficha de la troncal y las reglas del perímetro, sin la clave. Si la centralita está detrás del router, escribe el dst-nat y el forward. Si el host del operador es un nombre, no fija <code>src-address</code>. Los puertos 5060 y 5061 están en <a href="../puertos/">Puertos</a>.</p>
+
+    <h2 id="vigilancia">8. Dejarlo vigilado</h2>
+    <h3><a href="../netwatch/">Netwatch</a></h3>
+    <p>Dos puertas. Si una deja de contestar, lo anota en el log y puede bajar la ruta. Las dos puertas son las mismas que miraste en Rutas.</p>
+    <h3><a href="../copia/">Copia de seguridad</a></h3>
+    <p>Un script y un scheduler diario, a una hora <code>HH:MM</code>, por correo o por FTP. La clave del correo o del FTP es un ejemplo. Prueba el envío a mano una vez antes de fiarte del scheduler.</p>
+    <h3><a href="../cron/">Cron</a></h3>
+    <p>Si la hora del scheduler la piensas en cinco campos de cron, esta herramienta los pasa a una frase. <code>30 8 * * 1-5</code> es a las 08:30, de lunes a viernes. El scheduler de RouterOS no es cron: la frase te sirve para no equivocarte de hora.</p>
+    <h3><a href="../epoch/">Epoch</a></h3>
+    <p>Un unix o una fecha ISO, en hora de Madrid. Para un log que trae segundos desde 1970 y quieres saber cuándo fue aquí.</p>
+    <h3><a href="../logins/">Logins fallidos</a></h3>
+    <p>Pegas las líneas <code>login failure for user … from …</code>. Cuenta por usuario y por origen. Muchos fallos desde una IP que no es tuya es motivo para cerrar el servicio a esa red, no para abrir más.</p>
+    <h3><a href="../alertas/">Agrupar alertas</a></h3>
+    <p>Una alerta por línea. El mismo texto se junta, con la cuenta y la primera y la última hora. Sirve cuando el buzón repite «enlace caído» cuarenta veces.</p>
+    <h3><a href="../guardia/">Hueco de guardia</a></h3>
+    <p>Si entre dos avisos pasan más minutos de los que indicas, la cola se quedó callada. Un hueco de una hora en una guardia de quince minutos es el router, el correo o el recolector dejando de hablar.</p>
+    <h3><a href="../syslog/">Syslog</a></h3>
+    <p>Cada línea en columnas: severidad, equipo y mensaje. La severidad sale del PRI <code>&lt;134&gt;</code> cuando viene. No se conecta al servidor de logs: lee lo que pegas.</p>
+
+    <h2 id="export">9. Antes de guardar o de enviar el export</h2>
+    <h3><a href="../diff/">Diferencia de exports</a></h3>
+    <p>Dos exports, el de antes del cambio y el de después. Marca lo que entra y lo que sale. Es la forma de ver si el texto pegado hizo lo que creías.</p>
+    <h3><a href="../limpiar/">Limpiar export</a></h3>
+    <p>Quita contraseñas, secretos y claves privadas, y deja las públicas. Pásalo siempre antes de mandar el export a otra persona o de pegarlo en un chat. Para trabajar tú en local puedes usar el export completo, y aun así no lo subas tal cual.</p>
+    <h3><a href="../env/">Ocultar .env</a></h3>
+    <p>Si las notas del cambio viven en un <code>.env</code>, deja las claves y sustituye los valores por <code>OCULTO</code> antes de compartir el archivo.</p>
+
+    <h2 id="servicios">10. Lo que el router publica o lo que hay detrás</h2>
+    <p>Estas no configuran RouterOS. Sirven cuando detrás del dst-nat hay una web, un correo o un acceso, y quieres leer lo que pegas sin salir de la página.</p>
+    <h3><a href="../cabeceras/">Ficha de cabeceras</a></h3>
+    <p>Una respuesta HTTP pegada. Marca las cabeceras que faltan.</p>
+    <h3><a href="../peticion/">Petición HTTP</a></h3>
+    <p>Método, ruta y cabeceras. No repite Authorization ni Cookie. Avisa de <code>X-Original-URL</code>, <code>X-Rewrite-URL</code>, <code>X-Forwarded-For</code> y <code>X-Forwarded-Host</code>.</p>
+    <h3><a href="../cors/">CORS</a></h3>
+    <p><code>Access-Control-Allow-Origin: *</code> junto a credenciales es un fallo. Un origen concreto con credenciales puede ser lo que buscas.</p>
+    <h3><a href="../csp/">CSP</a></h3>
+    <p>Marca <code>unsafe-inline</code>, <code>unsafe-eval</code> y la falta de <code>default-src</code>.</p>
+    <h3><a href="../sri/">SRI</a></h3>
+    <p>En un HTML pegado, los <code>script</code> con <code>src</code> a los que les falta <code>integrity</code>. Un script escrito en la propia página no lleva SRI.</p>
+    <h3><a href="../cookie/">Set-Cookie</a></h3>
+    <p>Secure, HttpOnly y SameSite. El valor de la cookie no se repite. <code>SameSite=None</code> sin Secure sale como falta.</p>
+    <h3><a href="../jwt/">JWT</a></h3>
+    <p>Enseña la cabecera y el cuerpo. Avisa si el algoritmo es <code>none</code> o si <code>exp</code> ya pasó. No comprueba la firma ni fabrica otro token.</p>
+    <h3><a href="../hashes/">Dos hashes</a></h3>
+    <p>Dice si dos hexadecimales son el mismo y de qué tamaño son. No busca la clave.</p>
+    <h3><a href="../securitytxt/">security.txt</a></h3>
+    <p>Tiene que haber un Contact que empiece por <code>mailto:</code>, <code>https:</code> o <code>tel:</code>, y un Expires que siga en fecha.</p>
+    <h3><a href="../spf/">SPF y DMARC</a></h3>
+    <p>Pegas el TXT. Dice qué autoriza el SPF y si DMARC observa, cuarentena o rechaza. No consulta el DNS.</p>
+    <h3><a href="../correo/">Cabeceras de correo</a></h3>
+    <p><code>Authentication-Results</code>. Marca si SPF, DKIM o DMARC salen en fail o softfail.</p>
+    <h3><a href="../url/">URL</a></h3>
+    <p>Esquema, host, ruta y parámetros. Avisa si el host va en punycode o si la URL lleva usuario o clave. No abre la dirección.</p>
+    <h3><a href="../canary/">Canary</a></h3>
+    <p>Una trampa para un sitio privado. Quien la abre deja rastro en el servidor que indiques. La descarga es el archivo o, si eliges enlace, <code>instrucciones.txt</code>.</p>
+
+    <h2 id="puesto">11. En el puesto, al lado del router</h2>
+    <p>No tocan MikroTik. Están aquí porque el mismo trabajo mezcla la red con el servicio que cuelga de ella.</p>
+    <h3><a href="../docker/">Chuleta de Docker</a></h3>
+    <p>Imágenes, contenedores y redes, con los comandos de la hoja antigua ya corregidos. Es una chuleta, no levanta nada.</p>
+    <h3><a href="../compose/">Docker Compose</a></h3>
+    <p>Servicio, imagen, puertos <code>8080:80</code> y un volumen. Un compose corto para revisar.</p>
+    <h3><a href="../dockerfile/">Dockerfile</a></h3>
+    <p>Imagen, puerto y un comando. No construye la imagen.</p>
+    <h3><a href="../nginx/">Sitio nginx</a></h3>
+    <p>Servidor, raíz y puerto de un sitio estático. No recarga nginx.</p>
+    <h3><a href="../landing/">Landing</a></h3>
+    <p>Página de empresa. Diseño, fuente, animación y los textos se eligen aquí y quedan en el HTML que descargas. Dentro de ese HTML no hay conmutador.</p>
+    <h3><a href="../json/">JSON</a></h3>
+    <p>Lo ordena si es válido y señala el primer fallo.</p>
+    <h3><a href="../csv/">CSV a JSON</a></h3>
+    <p>La primera línea son las cabeceras. Respeta las comillas.</p>
+    <h3><a href="../regex/">Expresión regular</a></h3>
+    <p>Un patrón y un texto. Marca lo que casa. Rechaza los cuantificadores anidados, que se comen el navegador.</p>
+    <h3><a href="../chmod/">chmod</a></h3>
+    <p>De <code>750</code> a <code>rwxr-x---</code>, y al revés. No cambia permisos de ningún archivo.</p>
+    <h3><a href="../base64/">Base64</a></h3>
+    <p>De un texto tuyo a base64 y al revés. Se queda en el navegador.</p>
+    <h3><a href="../bases/">Hexadecimal y decimal</a></h3>
+    <p>Si lleva una letra o <code>0x</code>, se lee como hexadecimal. Si solo tiene dígitos, como decimal. Hasta 64 bits.</p>
+    <h3><a href="../uuid/">UUID</a></h3>
+    <p>Genera un UUID versión 4 para un nombre de interfaz, un secreto de ejemplo o un identificador de la ficha.</p>
+    <h3><a href="../semver/">Semver</a></h3>
+    <p>Dos versiones de RouterOS o de un paquete, escritas como <code>7.16.1</code>. Dice cuál es mayor. Una prepublicación queda por debajo de la estable.</p>
+
+    <h2 id="orden">El orden, en una sentada</h2>
+    <ol>
+      <li>Clave de admin, <a href="../router/">router nuevo</a>, <a href="../servicios/">servicios</a>, <a href="../usuarios/">usuarios</a>, <a href="../recursos/">recursos</a>.</li>
+      <li><a href="../calculadora/">Calculadora</a>, <a href="../partir/">partir</a> y <a href="../solapes/">solapes</a> antes de repetir una red.</li>
+      <li><a href="../interfaces/">Interfaces</a>, <a href="../dhcp/">DHCP</a>, <a href="../dns/">DNS</a> y, si toca, <a href="../vlan/">VLAN</a> o <a href="../bonding/">bonding</a>.</li>
+      <li>Salida: <a href="../pppoe/">PPPoE</a> o <a href="../rutas/">rutas</a>, luego <a href="../nat/">NAT</a>. Si hay dos WAN, <a href="../pcc/">PCC</a> y enseguida <a href="../fasttrack/">fasttrack</a>.</li>
+      <li><a href="../input/">Input</a> y <a href="../origen/">input sin origen</a>.</li>
+      <li>La VPN elegida, la voz con el <a href="../helper/">helper SIP</a> apagado, <a href="../netwatch/">Netwatch</a> y la <a href="../copia/">copia</a>.</li>
+      <li><a href="../diff/">Diff</a> del antes y el después, y <a href="../limpiar/">limpiar</a> el export antes de enviarlo.</li>
+    </ol>
+  </div>
+</body>
+</html>
