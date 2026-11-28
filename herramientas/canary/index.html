@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Canary token</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>Canary token</h1>
+    <p class="que">Arma un señuelo con un id único. Si alguien abre el enlace, la imagen o el documento, tu dirección recibe una petición con ese id. No avisa a ningún otro sitio.</p>
+    <form id="formulario">
+      <label for="aviso">Dirección que recibe el aviso</label>
+      <input id="aviso" value="https://ejemplo.test/canary" spellcheck="false">
+      <label for="tipo">Tipo</label>
+      <select id="tipo">
+        <option value="enlace">Enlace</option>
+        <option value="pixel">Imagen de un píxel</option>
+        <option value="fichero">Fichero de texto</option>
+        <option value="documento">Documento HTML</option>
+      </select>
+      <label for="titulo">Título del documento</label>
+      <input id="titulo" value="Notas internas">
+      <button type="submit">Generar otro</button>
+    </form>
+    <div class="resultado">
+      <pre id="aviso-texto" class="aviso"></pre>
+      <pre id="salida"></pre>
+    </div>
+  </div>
+  <script src="canary.js"></script>
+  <script>
+    function bytesNuevos() {
+      const bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      return Array.from(bytes);
+    }
+    let semilla = bytesNuevos();
+    function pintar() {
+      const dato = generarCanario({
+        bytes: semilla,
+        aviso: document.getElementById("aviso").value,
+        tipo: document.getElementById("tipo").value,
+        titulo: document.getElementById("titulo").value,
+      });
+      document.getElementById("aviso-texto").textContent = dato.error || dato.aviso;
+      document.getElementById("salida").textContent = dato.texto || "";
+    }
+    document.getElementById("formulario").addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      semilla = bytesNuevos();
+      pintar();
+    });
+    document.getElementById("tipo").addEventListener("change", pintar);
+    document.getElementById("aviso").addEventListener("change", pintar);
+    document.getElementById("titulo").addEventListener("change", pintar);
+    pintar();
+  </script>
+</body>
+</html>

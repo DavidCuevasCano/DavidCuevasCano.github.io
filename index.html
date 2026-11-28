@@ -355,7 +355,7 @@
   </div>
   <script>
     const lista = document.getElementById("lista-herramientas");
-    fetch("herramientas/catalogo.json")
+    fetch("herramientas/catalogo.json", { cache: "no-store" })
       .then((respuesta) => respuesta.json())
       .then((herramientas) => {
         if (!Array.isArray(herramientas) || herramientas.length === 0) return;

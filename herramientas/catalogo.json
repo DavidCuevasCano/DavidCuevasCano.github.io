@@ -70,6 +70,11 @@
     "href": "herramientas/diff/"
   },
   {
+    "nombre": "Canary token",
+    "resumen": "Señuelo con un id. Si alguien lo abre, tu dirección recibe el aviso.",
+    "href": "herramientas/canary/"
+  },
+  {
     "nombre": "Chuleta de Docker",
     "resumen": "Imágenes, contenedores y redes, con los comandos de la hoja antigua ya corregidos.",
     "href": "herramientas/docker/"

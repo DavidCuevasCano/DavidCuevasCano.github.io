@@ -23,6 +23,7 @@ cargar("dstnat/dstnat.js");
 cargar("ipsec/ipsec.js");
 cargar("pcq/pcq.js");
 cargar("diff/diff.js");
+cargar("canary/canary.js");
 
 const red = describirRed("192.168.88.1/24");
 assert.strictEqual(red.red, "192.168.88.0");
@@ -171,6 +172,18 @@ assert.ok(pagina.html.includes("mailto:hola%40ejemplo.test"));
 assert.ok(pagina.html.includes("--acento: #e2a23b"));
 assert.ok(pagina.html.includes('class="sello"'));
 assert.ok(pagina.html.includes(">01<"));
+assert.ok(pagina.html.includes('id="fx-aurora" checked'));
+assert.ok(pagina.html.includes('for="abrir-taller">Servicios</label>'));
+assert.ok(pagina.html.includes('src="https://davidcuevascano.github.io/herramientas/landing/"'));
+const conRejilla = generarLanding({
+  nombre: "Casa",
+  fondo: "#102033",
+  tinta: "#f6f1e7",
+  acento: "#e2a23b",
+  efecto: "rejilla",
+});
+assert.ok(conRejilla.html.includes('id="fx-rejilla" checked'));
+assert.ok(!conRejilla.html.includes('id="fx-aurora" checked'));
 assert.ok(generarLanding({ nombre: "", fondo: "#000000", tinta: "#ffffff", acento: "#ff0000" }).error);
 assert.ok(generarLanding({ nombre: "A", fondo: "rojo", tinta: "#ffffff", acento: "#ff0000" }).error);
 
@@ -231,5 +244,18 @@ assert.ok(diferencia.filas.some((fila) => fila.tipo === "seccion" && fila.texto 
 assert.ok(diferencia.filas.some((fila) => fila.tipo === "sale" && fila.texto === "add action=accept chain=input"));
 assert.ok(diferencia.filas.some((fila) => fila.tipo === "entra" && fila.texto.includes("protocol=tcp")));
 assert.strictEqual(diffExport("/ip address\nadd address=10.0.0.1/32\n", "/ip address\nadd address=10.0.0.1/32\n").aviso, "No hay diferencias.");
+
+const canario = generarCanario({
+  bytes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
+  aviso: "https://ejemplo.test/aviso",
+  tipo: "enlace",
+});
+assert.strictEqual(canario.error, "");
+assert.ok(canario.texto.startsWith("https://ejemplo.test/aviso?id="));
+const doc = generarCanario({ token: "abc123def456gh78", aviso: "https://ejemplo.test/aviso", tipo: "documento", titulo: "Casa <script>" });
+assert.ok(doc.texto.includes("Casa &lt;script&gt;"));
+assert.ok(!doc.texto.includes("<script>"));
+assert.ok(generarCanario({ token: "abc123def456gh78", aviso: "javascript:alert(1)", tipo: "enlace" }).error);
+assert.ok(generarCanario({ token: "corto", aviso: "https://ejemplo.test", tipo: "enlace" }).error);
 
 console.log("ok");

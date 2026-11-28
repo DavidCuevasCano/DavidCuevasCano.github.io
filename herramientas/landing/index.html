@@ -18,7 +18,7 @@
   <div class="wrap">
     <a class="vuelta" href="../../">← perfil.ts</a>
     <h1>Landing corporativa</h1>
-    <p class="que">La persona pone su nombre, una frase, tres servicios y tres colores. La página que se arma lleva portada, sello y tarjetas, y se descarga en HTML.</p>
+    <p class="que">La persona pone su nombre, una frase, tres servicios y tres colores, y elige el efecto de la lista. Servicios abre, dentro de la página, este mismo generador.</p>
     <form id="formulario">
       <label for="nombre">Empresa</label>
       <input id="nombre" value="InfoTelecom Cloud">
@@ -53,6 +53,14 @@
       </div>
       <label for="email">Correo</label>
       <input id="email" value="dcuevasc93@gmail.com">
+      <label for="efecto">Efecto</label>
+      <select id="efecto">
+        <option value="aurora">Aurora</option>
+        <option value="rejilla">Rejilla</option>
+        <option value="orbita">Órbita</option>
+        <option value="pulso">Pulso</option>
+        <option value="calma">Calma</option>
+      </select>
       <label for="boton">Texto del botón</label>
       <input id="boton" value="Escribir">
       <div class="colores">
@@ -80,6 +88,7 @@
         fondo: document.getElementById("fondo").value,
         tinta: document.getElementById("tinta").value,
         acento: document.getElementById("acento").value,
+        efecto: document.getElementById("efecto").value,
         servicios: [1, 2, 3].map((n) => ({
           titulo: document.getElementById("s" + n).value,
           linea: document.getElementById("s" + n + "b").value,

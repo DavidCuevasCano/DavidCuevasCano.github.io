@@ -46,6 +46,9 @@ function generarLanding(datos) {
   const destino = email ? `mailto:${encodeURIComponent(email)}` : telefono ? `tel:${telefono.replace(/[^\d+]/g, "")}` : "#contacto";
   const inicial = escaparHtml(Array.from(nombre)[0] || "");
   const esquema = tintaSobre(fondo) === "#ffffff" ? "dark" : "light";
+  const efectos = ["aurora", "rejilla", "orbita", "pulso", "calma"];
+  const efecto = efectos.includes(datos.efecto) ? datos.efecto : "aurora";
+  const generador = "https://davidcuevascano.github.io/herramientas/landing/";
   const tarjetas = servicios
     .map(
       (servicio, indice) => `<article>
@@ -187,6 +190,71 @@ function generarLanding(datos) {
       font-weight: 600;
       line-height: 0.8;
     }
+    .ui { position: relative; min-height: 100vh; }
+    .velo { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+    .portada, .cierre, footer { position: relative; z-index: 1; }
+    .fx, .interruptor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .efectos { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+    .efectos label, .cerrar {
+      padding: 0.32rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--tinta) 28%, transparent);
+      font: 700 0.72rem/1 Manrope, sans-serif;
+      cursor: pointer;
+    }
+    #fx-aurora:checked ~ .ui label[for="fx-aurora"],
+    #fx-rejilla:checked ~ .ui label[for="fx-rejilla"],
+    #fx-orbita:checked ~ .ui label[for="fx-orbita"],
+    #fx-pulso:checked ~ .ui label[for="fx-pulso"],
+    #fx-calma:checked ~ .ui label[for="fx-calma"] { background: var(--acento); color: var(--sobre); border-color: transparent; }
+    #fx-aurora:checked ~ .ui .velo {
+      background:
+        radial-gradient(ellipse 42% 38% at 12% 18%, color-mix(in srgb, var(--acento) 72%, transparent), transparent 70%),
+        radial-gradient(ellipse 36% 42% at 88% 8%, color-mix(in srgb, var(--tinta) 24%, transparent), transparent 72%),
+        radial-gradient(ellipse 48% 36% at 72% 92%, color-mix(in srgb, var(--acento) 48%, transparent), transparent 74%);
+      animation: deriva 16s ease-in-out infinite alternate;
+    }
+    #fx-rejilla:checked ~ .ui .velo {
+      background-image:
+        linear-gradient(color-mix(in srgb, var(--acento) 34%, transparent) 1px, transparent 1px),
+        linear-gradient(90deg, color-mix(in srgb, var(--acento) 34%, transparent) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: radial-gradient(ellipse at 50% 28%, #000 15%, transparent 72%);
+    }
+    #fx-orbita:checked ~ .ui .sello::before {
+      content: "";
+      position: absolute;
+      width: 145%;
+      height: 145%;
+      border-radius: 50%;
+      border: 2px solid color-mix(in srgb, var(--sobre) 70%, transparent);
+      border-right-color: transparent;
+      animation: giro 12s linear infinite;
+      z-index: 1;
+    }
+    #fx-pulso:checked ~ .ui .sello { animation: pulso 3.2s ease-in-out infinite; }
+    @keyframes deriva {
+      from { transform: translate3d(-3%, -2%, 0) scale(1); }
+      to { transform: translate3d(4%, 3%, 0) scale(1.12); }
+    }
+    @keyframes giro { to { transform: rotate(360deg); } }
+    @keyframes pulso {
+      0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acento) 0%, transparent); }
+      50% { box-shadow: 0 0 42px 8px color-mix(in srgb, var(--acento) 55%, transparent); }
+    }
+    .taller {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 6;
+      overflow: auto;
+      background: color-mix(in srgb, var(--fondo) 90%, #000);
+      backdrop-filter: blur(14px);
+    }
+    #abrir-taller:checked ~ .ui .taller { display: block; }
+    .taller-caja { width: min(1080px, calc(100% - 2.4rem)); margin: 1.2rem auto 2rem; }
+    .taller-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.8rem; }
+    .taller iframe { width: 100%; height: 720px; margin-top: 0.8rem; border: 0; border-radius: 1rem; background: var(--fondo); }
     .servicios { padding-bottom: 1.4rem; }
     .rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; }
     article {
@@ -232,12 +300,24 @@ function generarLanding(datos) {
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
+      .velo, .sello, .sello::before { animation: none; }
     }
   </style>
 </head>
 <body>
+  ${efectos.map((id) => `<input class="fx" type="radio" name="fx" id="fx-${id}"${id === efecto ? " checked" : ""}>`).join("\n  ")}
+  <input class="interruptor" type="checkbox" id="abrir-taller">
+  <div class="ui">
+  <div class="velo" aria-hidden="true"></div>
   <div class="barra">
     <a class="marca" href="#inicio"><i>${inicial}</i><span>${escaparHtml(nombre)}</span></a>
+    <div class="efectos">
+      <label for="fx-aurora">Aurora</label>
+      <label for="fx-rejilla">Rejilla</label>
+      <label for="fx-orbita">Órbita</label>
+      <label for="fx-pulso">Pulso</label>
+      <label for="fx-calma">Calma</label>
+    </div>
     <a class="boton" href="${destino}">${escaparHtml(botonTexto)}</a>
   </div>
   <header class="portada" id="inicio">
@@ -248,12 +328,22 @@ function generarLanding(datos) {
       ${texto ? `<p class="texto">${escaparHtml(texto)}</p>` : ""}
       <p class="acciones">
         <a class="boton" href="${destino}">${escaparHtml(botonTexto)}</a>
-        ${tarjetas ? `<a class="boton fantasma" href="#servicios">Servicios</a>` : ""}
+        <label class="boton fantasma" for="abrir-taller">Servicios</label>
       </p>
     </div>
     <div class="sello" aria-hidden="true"><b>${inicial}</b></div>
   </header>
-  ${tarjetas ? `<section class="servicios" id="servicios">\n<p class="kicker">Servicios</p>\n<div class="rejilla">\n${tarjetas}\n</div>\n</section>` : ""}
+  <section class="taller" id="servicios">
+    <div class="taller-caja">
+      <div class="taller-top">
+        <p class="kicker">Servicios</p>
+        <label class="cerrar" for="abrir-taller">Cerrar</label>
+      </div>
+      ${tarjetas ? `<div class="rejilla">\n${tarjetas}\n</div>` : `<p>Todavía no hay servicios escritos.</p>`}
+      <p class="kicker">Generador</p>
+      <iframe src="${generador}" title="Generador de landing"></iframe>
+    </div>
+  </section>
   <section class="cierre" id="contacto">
     <div class="panel">
       <div>
@@ -266,6 +356,7 @@ function generarLanding(datos) {
     </div>
   </section>
   <footer><p>${escaparHtml(nombre)}${ciudad ? ` · ${escaparHtml(ciudad)}` : ""}</p></footer>
+  </div>
 </body>
 </html>
 `;
