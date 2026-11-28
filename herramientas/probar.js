@@ -129,6 +129,8 @@ assert.ok(pagina.html.includes("Casa &lt;script&gt;"));
 assert.ok(!pagina.html.includes("<script>"));
 assert.ok(pagina.html.includes("mailto:hola%40ejemplo.test"));
 assert.ok(pagina.html.includes("--acento: #e2a23b"));
+assert.ok(pagina.html.includes('class="sello"'));
+assert.ok(pagina.html.includes(">01<"));
 assert.ok(generarLanding({ nombre: "", fondo: "#000000", tinta: "#ffffff", acento: "#ff0000" }).error);
 assert.ok(generarLanding({ nombre: "A", fondo: "rojo", tinta: "#ffffff", acento: "#ff0000" }).error);
 

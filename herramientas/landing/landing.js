@@ -44,15 +44,18 @@ function generarLanding(datos) {
     .filter((servicio) => servicio.titulo);
   const botonTexto = String(datos.boton || "").trim() || "Contactar";
   const destino = email ? `mailto:${encodeURIComponent(email)}` : telefono ? `tel:${telefono.replace(/[^\d+]/g, "")}` : "#contacto";
+  const inicial = escaparHtml(Array.from(nombre)[0] || "");
+  const esquema = tintaSobre(fondo) === "#ffffff" ? "dark" : "light";
   const tarjetas = servicios
     .map(
-      (servicio) => `<article>
-        <h2>${escaparHtml(servicio.titulo)}</h2>
-        <p>${escaparHtml(servicio.linea)}</p>
+      (servicio, indice) => `<article>
+        <span>${String(indice + 1).padStart(2, "0")}</span>
+        <h3>${escaparHtml(servicio.titulo)}</h3>
+        ${servicio.linea ? `<p>${escaparHtml(servicio.linea)}</p>` : ""}
       </article>`
     )
     .join("\n");
-  const contacto = [
+  const datosContacto = [
     ciudad ? `<p>${escaparHtml(ciudad)}</p>` : "",
     telefono ? `<p><a href="tel:${escaparHtml(telefono.replace(/[^\d+]/g, ""))}">${escaparHtml(telefono)}</a></p>` : "",
     email ? `<p><a href="mailto:${escaparHtml(email)}">${escaparHtml(email)}</a></p>` : "",
@@ -63,38 +66,206 @@ function generarLanding(datos) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escaparHtml(nombre)}</title>
+  <meta name="description" content="${escaparHtml(frase || texto || nombre)}">
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=fraunces:500,600,700|manrope:400,500,700" rel="stylesheet">
   <style>
     :root { --fondo: ${fondo}; --tinta: ${tinta}; --acento: ${acento}; --sobre: ${tintaSobre(acento)}; }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--fondo); color: var(--tinta); font-family: Georgia, "Iowan Old Style", serif; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--tinta);
+      color-scheme: ${esquema};
+      font-family: Manrope, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(920px 520px at 100% -8%, color-mix(in srgb, var(--acento) 34%, transparent), transparent 58%),
+        radial-gradient(680px 420px at -12% 18%, color-mix(in srgb, var(--tinta) 8%, transparent), transparent 60%),
+        var(--fondo);
+    }
     a { color: inherit; }
-    .hero { padding: 4.5rem 1.4rem 3rem; max-width: 980px; margin: 0 auto; }
-    .ciudad { letter-spacing: 0.16em; text-transform: uppercase; font: 600 0.75rem/1 system-ui, sans-serif; opacity: 0.75; }
-    h1 { margin: 0.4rem 0 0; font-size: clamp(2.4rem, 7vw, 4.6rem); letter-spacing: -0.04em; line-height: 0.95; }
-    .frase { max-width: 36rem; font-size: 1.35rem; }
-    .texto { max-width: 38rem; font-family: system-ui, sans-serif; line-height: 1.5; }
-    .boton { display: inline-block; margin-top: 0.6rem; padding: 0.75rem 1.1rem; background: var(--acento); color: var(--sobre); text-decoration: none; font: 650 0.95rem/1 system-ui, sans-serif; border-radius: 999px; }
-    .servicios { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.8rem; max-width: 980px; margin: 0 auto; padding: 0 1.4rem 3rem; }
-    article { padding: 1.1rem 1rem 1.2rem; border-top: 3px solid var(--acento); background: color-mix(in srgb, var(--tinta) 8%, transparent); }
-    article h2 { margin: 0; font-family: system-ui, sans-serif; font-size: 1.15rem; }
-    article p { margin: 0.4rem 0 0; font-family: system-ui, sans-serif; }
-    footer { padding: 1.4rem; font-family: system-ui, sans-serif; }
-    footer div { max-width: 980px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; }
-    footer p { margin: 0; }
+    .barra {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.8rem 1.2rem;
+      background: color-mix(in srgb, var(--fondo) 78%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, var(--tinta) 12%, transparent);
+      backdrop-filter: blur(16px);
+    }
+    .marca {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 0;
+      color: inherit;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .marca i {
+      display: grid;
+      place-items: center;
+      width: 2rem;
+      height: 2rem;
+      flex: 0 0 auto;
+      border-radius: 0.65rem;
+      background: var(--acento);
+      color: var(--sobre);
+      font-style: normal;
+      font-family: Fraunces, Georgia, serif;
+    }
+    .marca span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .portada, .servicios, .cierre, footer { width: min(1080px, calc(100% - 2.4rem)); margin-left: auto; margin-right: auto; }
+    .portada {
+      display: grid;
+      grid-template-columns: 1.35fr 0.75fr;
+      gap: 1.6rem;
+      align-items: stretch;
+      padding: 3.2rem 0 2.4rem;
+    }
+    .kicker {
+      margin: 0 0 0.8rem;
+      color: var(--acento);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font: 700 0.74rem/1 Manrope, sans-serif;
+    }
+    h1 {
+      margin: 0;
+      font-family: Fraunces, Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(3rem, 7vw, 5.6rem);
+      letter-spacing: -0.045em;
+      line-height: 0.92;
+      overflow-wrap: anywhere;
+    }
+    .frase { max-width: 36rem; margin: 1rem 0 0; font-size: 1.35rem; line-height: 1.35; }
+    .texto { max-width: 38rem; margin: 0.8rem 0 0; line-height: 1.55; opacity: 0.82; }
+    .acciones { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 1.4rem; }
+    .boton {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.82rem 1.15rem;
+      border-radius: 999px;
+      background: var(--acento);
+      color: var(--sobre);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .fantasma {
+      background: transparent;
+      color: var(--tinta);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tinta) 35%, transparent);
+    }
+    .sello {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      min-height: 240px;
+      border-radius: 1.8rem;
+      color: var(--sobre);
+      background:
+        radial-gradient(circle at 18% 12%, color-mix(in srgb, var(--sobre) 42%, transparent), transparent 26%),
+        linear-gradient(155deg, var(--acento), color-mix(in srgb, var(--acento) 42%, var(--fondo)));
+    }
+    .sello::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(-28deg, transparent, transparent 16px, color-mix(in srgb, var(--sobre) 16%, transparent) 16px, color-mix(in srgb, var(--sobre) 16%, transparent) 17px);
+    }
+    .sello b {
+      position: relative;
+      z-index: 1;
+      font-family: Fraunces, Georgia, serif;
+      font-size: clamp(5rem, 12vw, 8rem);
+      font-weight: 600;
+      line-height: 0.8;
+    }
+    .servicios { padding-bottom: 1.4rem; }
+    .rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; }
+    article {
+      padding: 1.15rem 1.05rem 1.25rem;
+      border-radius: 1.15rem;
+      background: color-mix(in srgb, var(--tinta) 7%, transparent);
+      border: 1px solid color-mix(in srgb, var(--tinta) 14%, transparent);
+    }
+    article span {
+      display: block;
+      color: var(--acento);
+      font-family: Fraunces, Georgia, serif;
+      font-size: 1.8rem;
+      line-height: 1;
+    }
+    article h3 { margin: 0.65rem 0 0; font-size: 1.2rem; }
+    article p { margin: 0.4rem 0 0; line-height: 1.45; opacity: 0.82; }
+    .cierre { padding-bottom: 1rem; }
+    .panel {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 1.2rem;
+      align-items: end;
+      padding: 1.7rem 1.4rem;
+      border-radius: 1.5rem;
+      background: color-mix(in srgb, var(--acento) 16%, var(--fondo));
+      border: 1px solid color-mix(in srgb, var(--acento) 48%, transparent);
+    }
+    .panel h2 {
+      margin: 0;
+      font-family: Fraunces, Georgia, serif;
+      font-size: clamp(2rem, 4vw, 3.1rem);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+    .datos p { margin: 0.35rem 0; font-size: 1.08rem; font-weight: 700; }
+    .datos a { text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+    footer { padding: 0.4rem 0 2rem; opacity: 0.66; font-size: 0.88rem; }
+    @media (max-width: 800px) {
+      .portada, .panel { grid-template-columns: 1fr; }
+      .sello { min-height: 150px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
   </style>
 </head>
 <body>
-  <header class="hero">
-    ${ciudad ? `<p class="ciudad">${escaparHtml(ciudad)}</p>` : ""}
-    <h1>${escaparHtml(nombre)}</h1>
-    ${frase ? `<p class="frase">${escaparHtml(frase)}</p>` : ""}
-    ${texto ? `<p class="texto">${escaparHtml(texto)}</p>` : ""}
-    <p><a class="boton" href="${destino}">${escaparHtml(botonTexto)}</a></p>
+  <div class="barra">
+    <a class="marca" href="#inicio"><i>${inicial}</i><span>${escaparHtml(nombre)}</span></a>
+    <a class="boton" href="${destino}">${escaparHtml(botonTexto)}</a>
+  </div>
+  <header class="portada" id="inicio">
+    <div>
+      ${ciudad ? `<p class="kicker">${escaparHtml(ciudad)}</p>` : ""}
+      <h1>${escaparHtml(nombre)}</h1>
+      ${frase ? `<p class="frase">${escaparHtml(frase)}</p>` : ""}
+      ${texto ? `<p class="texto">${escaparHtml(texto)}</p>` : ""}
+      <p class="acciones">
+        <a class="boton" href="${destino}">${escaparHtml(botonTexto)}</a>
+        ${tarjetas ? `<a class="boton fantasma" href="#servicios">Servicios</a>` : ""}
+      </p>
+    </div>
+    <div class="sello" aria-hidden="true"><b>${inicial}</b></div>
   </header>
-  ${tarjetas ? `<section class="servicios">\n${tarjetas}\n</section>` : ""}
-  <footer id="contacto"><div>
-    ${contacto || "<p>Contacto</p>"}
-  </div></footer>
+  ${tarjetas ? `<section class="servicios" id="servicios">\n<p class="kicker">Servicios</p>\n<div class="rejilla">\n${tarjetas}\n</div>\n</section>` : ""}
+  <section class="cierre" id="contacto">
+    <div class="panel">
+      <div>
+        <p class="kicker">Contacto</p>
+        <h2>${escaparHtml(frase || nombre)}</h2>
+      </div>
+      <div class="datos">
+        ${datosContacto || `<p>${escaparHtml(nombre)}</p>`}
+      </div>
+    </div>
+  </section>
+  <footer><p>${escaparHtml(nombre)}${ciudad ? ` · ${escaparHtml(ciudad)}` : ""}</p></footer>
 </body>
 </html>
 `;
