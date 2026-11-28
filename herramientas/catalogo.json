@@ -71,7 +71,7 @@
   },
   {
     "nombre": "Canary token",
-    "resumen": "Señuelo con un id. Si alguien lo abre, tu dirección recibe el aviso.",
+    "resumen": "Arma el señuelo, la petición del log y los pasos para colocarlo.",
     "href": "herramientas/canary/"
   },
   {

@@ -252,10 +252,18 @@ const canario = generarCanario({
 });
 assert.strictEqual(canario.error, "");
 assert.ok(canario.texto.startsWith("https://ejemplo.test/aviso?id="));
-const doc = generarCanario({ token: "abc123def456gh78", aviso: "https://ejemplo.test/aviso", tipo: "documento", titulo: "Casa <script>" });
+assert.ok(canario.texto.includes("lugar="));
+assert.ok(canario.peticion.startsWith("GET /aviso?id="));
+assert.strictEqual(canario.pasos.length, 4);
+assert.ok(canario.parametros.some((pieza) => pieza.nombre === "id"));
+const doc = generarCanario({ token: "abc123def456gh78", aviso: "https://ejemplo.test/aviso", tipo: "documento", titulo: "Casa <script>", etiqueta: "wiki" });
 assert.ok(doc.texto.includes("Casa &lt;script&gt;"));
 assert.ok(!doc.texto.includes("<script>"));
+assert.ok(doc.pasos[2].texto.includes("wiki"));
+const fichero = generarCanario({ token: "abc123def456gh78", aviso: "https://ejemplo.test/aviso", tipo: "fichero" });
+assert.ok(fichero.texto.includes("no llama a nadie"));
 assert.ok(generarCanario({ token: "abc123def456gh78", aviso: "javascript:alert(1)", tipo: "enlace" }).error);
 assert.ok(generarCanario({ token: "corto", aviso: "https://ejemplo.test", tipo: "enlace" }).error);
+assert.ok(generarCanario({ token: "abc123def456gh78", aviso: "https://ejemplo.test", tipo: "enlace", parametro: "1id" }).error);
 
 console.log("ok");

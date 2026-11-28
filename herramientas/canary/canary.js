@@ -18,38 +18,109 @@ function escaparCanario(texto) {
     .replace(/"/g, "&quot;");
 }
 
+function vacioCanario(error) {
+  return { error, texto: "", aviso: "", peticion: "", servidor: "", parametros: [], pasos: [], archivo: "" };
+}
+
+function etiquetaCanario(texto) {
+  const limpia = String(texto || "").replace(/[\r\n]/g, " ").trim();
+  return (limpia || "carpeta interna").slice(0, 80);
+}
+
 function generarCanario(datos) {
   const token = tokenCanario(datos.bytes) || String(datos.token || "").trim();
   if (!/^[a-z0-9]{16,64}$/.test(token)) {
-    return { error: "Hace falta un token de 16 a 64 letras o números.", texto: "", aviso: "" };
+    return vacioCanario("Hace falta un token de 16 a 64 letras o números.");
   }
   let destino;
   try {
     destino = new URL(String(datos.aviso || "").trim());
   } catch (fallo) {
-    return { error: "Pon la dirección http o https donde quieres recibir el aviso.", texto: "", aviso: "" };
+    return vacioCanario("Pon la dirección http o https donde quieres recibir el aviso.");
   }
   if (destino.protocol !== "http:" && destino.protocol !== "https:") {
-    return { error: "La dirección del aviso tiene que ser http o https.", texto: "", aviso: "" };
+    return vacioCanario("La dirección del aviso tiene que ser http o https.");
   }
-  destino.searchParams.set("id", token);
-  const url = destino.href;
+  const parametro = String(datos.parametro || "id").trim() || "id";
+  if (!/^[A-Za-z][A-Za-z0-9_-]{0,20}$/.test(parametro)) {
+    return vacioCanario("El nombre del parámetro tiene que empezar por una letra y usar solo letras, números, guion o _.");
+  }
+  const lugar = etiquetaCanario(datos.etiqueta);
   const tipo = String(datos.tipo || "enlace");
   const titulo = String(datos.titulo || "").trim() || "Notas internas";
-  const aviso = "El aviso solo sale si tú escuchas en esa dirección. Abrir el enlace, la imagen o el documento hace una petición con el id. No llama a ningún otro sitio.";
-  if (tipo === "enlace") return { error: "", aviso, texto: url };
+  destino.searchParams.set(parametro, token);
+  destino.searchParams.set("lugar", lugar);
+  const url = destino.href;
+  const peticion = [
+    `GET ${destino.pathname}${destino.search} HTTP/1.1`,
+    `Host: ${destino.host}`,
+  ].join("\n");
+  const aviso = "El aviso es una línea en el log de tu servidor. Esta página no recibe la visita ni la reenvía.";
+  const parametros = [
+    { nombre: "aviso", valor: `${destino.origin}${destino.pathname}`, para: "Tu servidor. Tiene que aceptar esa ruta y guardar la visita." },
+    { nombre: parametro, valor: token, para: "El id de este señuelo. Búscalo en el log para saber cuál saltó." },
+    { nombre: "lugar", valor: lugar, para: "Dónde lo dejaste. Sirve para distinguir varios señuelos en el mismo log." },
+    { nombre: "tipo", valor: tipo, para: "Qué tiene que ocurrir para que salga la petición." },
+  ];
+  const prueba = `Ábrelo tú una vez, con el log a la vista. Tiene que aparecer el id ${token}. Si no aparece, esa dirección no está escuchando o estás mirando otro log.`;
+  const lectura = "Cuando salte de verdad, quédate con la hora y con la IP que tu servidor ya anota en esa línea. lugar dice qué copia fue.";
+
+  if (tipo === "enlace") {
+    return {
+      error: "",
+      aviso,
+      texto: url,
+      peticion,
+      servidor: "Responde 204 o una página en blanco. Con el access log basta. No hace falta guardar nada más.",
+      parametros,
+      archivo: "",
+      pasos: [
+        { titulo: "Deja la ruta escuchando", texto: `En ${destino.origin}${destino.pathname} el servidor tiene que anotar cada GET. La línea que buscarás es la de arriba, con ${parametro}=${token} y lugar=${lugar}.` },
+        { titulo: "Prueba el aviso", texto: prueba },
+        { titulo: "Coloca el enlace", texto: "Déjalo solo donde no debería entrar nadie: un documento interno, una carpeta compartida o un correo de señuelo. No lo publiques." },
+        { titulo: "Lee el salto", texto: lectura },
+      ],
+    };
+  }
   if (tipo === "pixel") {
     return {
       error: "",
       aviso,
       texto: `<img src="${escaparCanario(url)}" alt="" width="1" height="1">`,
+      peticion,
+      servidor: "Responde 204 o un gif de un píxel. Si respondes con un error, quien abra la página verá una imagen rota.",
+      parametros,
+      archivo: "",
+      pasos: [
+        { titulo: "Prepara la respuesta", texto: "La petición sale sola cuando un navegador pinta la imagen. No hace falta un clic. Tu servidor debe contestar sin cuerpo visible." },
+        { titulo: "Prueba el aviso", texto: `Pega la etiqueta en un HTML local, ábrelo y busca ${token} en el log.` },
+        { titulo: "Coloca la imagen", texto: `Mete la etiqueta en una página o un HTML que controles, el que corresponde a «${lugar}».` },
+        { titulo: "Lee el salto", texto: lectura },
+      ],
     };
   }
   if (tipo === "fichero") {
     return {
       error: "",
       aviso,
-      texto: `# token canario ${token}\n# si este fichero aparece fuera de su sitio, quien lo dejó quiere saberlo\nendpoint=${url}\n`,
+      texto: [
+        `# token canario ${token}`,
+        `# lugar: ${lugar}`,
+        "# este fichero no llama a nadie al abrirlo en un editor",
+        "# el aviso sale cuando alguien abre la dirección de abajo",
+        `endpoint=${url}`,
+        "",
+      ].join("\n"),
+      peticion,
+      servidor: "El fichero quieto no avisa. El aviso es la visita a endpoint. Ese GET se trata igual que el del enlace: 204 y el access log.",
+      parametros,
+      archivo: "canary.txt",
+      pasos: [
+        { titulo: "Entiende el disparo", texto: "Abrir el txt en un editor no hace la petición. Salta cuando alguien copia la dirección endpoint y la abre." },
+        { titulo: "Prueba el aviso", texto: prueba },
+        { titulo: "Deja el fichero", texto: `Guárdalo como canary.txt en «${lugar}», con un nombre que parezca una nota de acceso y no un cartel.` },
+        { titulo: "Lee el salto", texto: lectura },
+      ],
     };
   }
   if (tipo === "documento") {
@@ -64,12 +135,22 @@ function generarCanario(datos) {
 </head>
 <body>
   <h1>${escaparCanario(titulo)}</h1>
-  <p>Documento interno.</p>
+  <p>Documento interno. ${escaparCanario(lugar)}.</p>
   <img src="${escaparCanario(url)}" alt="" width="1" height="1">
 </body>
 </html>
 `,
+      peticion,
+      servidor: "Al abrir el HTML, el navegador pide la imagen. Responde 204 o un gif de un píxel para que no se vea nada roto.",
+      parametros,
+      archivo: "notas-internas.html",
+      pasos: [
+        { titulo: "Prepara la imagen", texto: "El documento pide solo esa URL, en cuanto alguien lo abre en un navegador. El título no viaja en la petición: viajan el id y lugar." },
+        { titulo: "Prueba el aviso", texto: `Descarga el HTML, ábrelo y confirma ${token} en el log antes de moverlo a su sitio.` },
+        { titulo: "Coloca el documento", texto: `Déjalo en «${lugar}» con el título «${titulo}». Quien lo abra con un navegador dispara el aviso.` },
+        { titulo: "Lee el salto", texto: lectura },
+      ],
     };
   }
-  return { error: "El tipo tiene que ser enlace, pixel, fichero o documento.", texto: "", aviso: "" };
+  return vacioCanario("El tipo tiene que ser enlace, pixel, fichero o documento.");
 }

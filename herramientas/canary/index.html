@@ -7,16 +7,54 @@
   <link rel="preconnect" href="https://fonts.bunny.net">
   <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
   <link rel="stylesheet" href="../comun.css">
+  <style>
+    .pista { margin: 0.2rem 0 0; color: var(--comment); font-size: 0.88rem; }
+    h2 {
+      margin: 1.4rem 0 0;
+      color: var(--comment);
+      font: 500 0.84rem/1 "IBM Plex Mono", ui-monospace, monospace;
+    }
+    .orden {
+      margin: 0.65rem 0 0;
+      padding: 0.75rem 0.85rem;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--green);
+      border-radius: 10px;
+    }
+    .orden p { margin: 0; }
+    .paso { color: var(--amber); font: 600 0.86rem/1.3 "IBM Plex Mono", ui-monospace, monospace; }
+    .orden p + p { margin-top: 0.35rem; }
+    .params { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; margin-top: 0.65rem; }
+    .params div { padding: 0.6rem 0.7rem; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+    .params b { display: block; color: var(--cyan); font: 600 0.82rem/1.3 "IBM Plex Mono", ui-monospace, monospace; }
+    .params span { color: var(--muted); font-size: 0.88rem; }
+    @media (max-width: 700px) { .params { grid-template-columns: 1fr; } }
+  </style>
 </head>
 <body>
   <div class="wrap">
     <a class="vuelta" href="../../">← perfil.ts</a>
     <h1>Canary token</h1>
-    <p class="que">Arma un señuelo con un id único. Si alguien abre el enlace, la imagen o el documento, tu dirección recibe una petición con ese id. No avisa a ningún otro sitio.</p>
+    <p class="que">Un señuelo que dejas en un sitio interno. Si alguien lo abre, tu servidor anota la visita. Aquí se arma el señuelo, se ve la petición exacta y quedan los pasos para colocarlo.</p>
     <form id="formulario">
       <label for="aviso">Dirección que recibe el aviso</label>
+      <p class="pista">URL tuya, http o https. El generador añade el id y lugar. Tiene que haber un access log en esa ruta.</p>
       <input id="aviso" value="https://ejemplo.test/canary" spellcheck="false">
-      <label for="tipo">Tipo</label>
+      <div class="fila">
+        <div>
+          <label for="parametro">Nombre del parámetro</label>
+          <p class="pista">La clave de la query. id vale para casi todo.</p>
+          <input id="parametro" value="id" spellcheck="false">
+        </div>
+        <div>
+          <label for="etiqueta">Lugar</label>
+          <p class="pista">Dónde lo vas a dejar. Sale en la petición para saber qué copia saltó.</p>
+          <input id="etiqueta" value="wiki interna">
+        </div>
+      </div>
+      <label for="tipo">Qué lo dispara</label>
+      <p class="pista">Enlace: alguien abre la URL. Píxel y documento: el navegador pide la imagen al abrirlo. Fichero: el txt no llama solo; avisa si abren la dirección que lleva escrita.</p>
       <select id="tipo">
         <option value="enlace">Enlace</option>
         <option value="pixel">Imagen de un píxel</option>
@@ -24,9 +62,23 @@
         <option value="documento">Documento HTML</option>
       </select>
       <label for="titulo">Título del documento</label>
+      <p class="pista">Solo se usa en el HTML. No viaja en la petición.</p>
       <input id="titulo" value="Notas internas">
-      <button type="submit">Generar otro</button>
+      <button type="submit">Generar otro id</button>
+      <button type="button" class="secundario" id="bajar">Descargar señuelo</button>
     </form>
+
+    <h2>parámetros de esta pieza</h2>
+    <div class="params" id="parametros"></div>
+
+    <h2>petición que tiene que ver tu log</h2>
+    <div class="resultado"><pre id="peticion"></pre></div>
+    <p class="pista" id="servidor"></p>
+
+    <h2>pasos</h2>
+    <div id="pasos"></div>
+
+    <h2>señuelo</h2>
     <div class="resultado">
       <pre id="aviso-texto" class="aviso"></pre>
       <pre id="salida"></pre>
@@ -40,24 +92,64 @@
       return Array.from(bytes);
     }
     let semilla = bytesNuevos();
+    let ultimo = null;
     function pintar() {
       const dato = generarCanario({
         bytes: semilla,
         aviso: document.getElementById("aviso").value,
         tipo: document.getElementById("tipo").value,
         titulo: document.getElementById("titulo").value,
+        etiqueta: document.getElementById("etiqueta").value,
+        parametro: document.getElementById("parametro").value,
       });
+      ultimo = dato.error ? null : dato;
       document.getElementById("aviso-texto").textContent = dato.error || dato.aviso;
       document.getElementById("salida").textContent = dato.texto || "";
+      document.getElementById("peticion").textContent = dato.peticion || "";
+      document.getElementById("servidor").textContent = dato.servidor || "";
+      const caja = document.getElementById("parametros");
+      caja.replaceChildren();
+      for (const pieza of dato.parametros || []) {
+        const bloque = document.createElement("div");
+        const nombre = document.createElement("b");
+        nombre.textContent = pieza.nombre + " = " + pieza.valor;
+        const para = document.createElement("span");
+        para.textContent = pieza.para;
+        bloque.append(nombre, para);
+        caja.append(bloque);
+      }
+      const lista = document.getElementById("pasos");
+      lista.replaceChildren();
+      (dato.pasos || []).forEach((paso, indice) => {
+        const art = document.createElement("article");
+        art.className = "orden";
+        const titulo = document.createElement("p");
+        titulo.className = "paso";
+        titulo.textContent = (indice + 1) + ". " + paso.titulo;
+        const texto = document.createElement("p");
+        texto.textContent = paso.texto;
+        art.append(titulo, texto);
+        lista.append(art);
+      });
     }
     document.getElementById("formulario").addEventListener("submit", (evento) => {
       evento.preventDefault();
       semilla = bytesNuevos();
       pintar();
     });
-    document.getElementById("tipo").addEventListener("change", pintar);
-    document.getElementById("aviso").addEventListener("change", pintar);
-    document.getElementById("titulo").addEventListener("change", pintar);
+    document.getElementById("bajar").addEventListener("click", () => {
+      if (!ultimo || !ultimo.archivo) return;
+      const archivo = new Blob([ultimo.texto], { type: "text/plain" });
+      const url = URL.createObjectURL(archivo);
+      const enlace = document.createElement("a");
+      enlace.href = url;
+      enlace.download = ultimo.archivo;
+      enlace.click();
+      URL.revokeObjectURL(url);
+    });
+    ["tipo", "aviso", "titulo", "etiqueta", "parametro"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", pintar);
+    });
     pintar();
   </script>
 </body>
