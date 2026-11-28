@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SRI</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../">← herramientas/</a>
+    <h1>SRI</h1>
+    <p class="que">En un HTML pegado, marca los script con src a los que les falta integrity.</p>
+    <form id="formulario">
+      <label for="texto">HTML</label>
+      <textarea id="texto" spellcheck="false">&lt;script src="https://ejemplo.test/app.js"&gt;&lt;/script&gt;
+&lt;script src="app.js" integrity="sha384-abc"&gt;&lt;/script&gt;
+&lt;script&gt;console.log(1)&lt;/script&gt;</textarea>
+      <button type="submit">Revisar</button>
+    </form>
+    <div class="resultado"><pre id="aviso" class="aviso"></pre><pre id="salida"></pre></div>
+  </div>
+  <script src="sri.js"></script>
+  <script>
+    function pintar() {
+      const dato = revisarSri(document.getElementById("texto").value);
+      document.getElementById("aviso").textContent = dato.error || dato.aviso;
+      document.getElementById("salida").textContent = dato.texto || "";
+    }
+    document.getElementById("formulario").addEventListener("submit", (evento) => { evento.preventDefault(); pintar(); });
+    pintar();
+  </script>
+</body>
+</html>

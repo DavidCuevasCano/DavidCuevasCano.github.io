@@ -67,6 +67,24 @@ cargar("csv/csv.js");
 cargar("bases/bases.js");
 cargar("ipv6/ipv6.js");
 cargar("env/env.js");
+cargar("fasttrack/fasttrack.js");
+cargar("interfaces/interfaces.js");
+cargar("nat/nat.js");
+cargar("recursos/recursos.js");
+cargar("origen/origen.js");
+cargar("alertas/alertas.js");
+cargar("logins/logins.js");
+cargar("guardia/guardia.js");
+cargar("syslog/syslog.js");
+cargar("cors/cors.js");
+cargar("csp/csp.js");
+cargar("sri/sri.js");
+cargar("banner/banner.js");
+cargar("puertos/puertos.js");
+cargar("uuid/uuid.js");
+cargar("base64/base64.js");
+cargar("semver/semver.js");
+cargar("unidades/unidades.js");
 
 const red = describirRed("192.168.88.1/24");
 assert.strictEqual(red.red, "192.168.88.0");
@@ -764,16 +782,106 @@ assert.ok(env.texto.includes("TOKEN=OCULTO"));
 assert.ok(env.texto.includes("# local"));
 assert.ok(!env.texto.includes("cambia-esto"));
 
+const fasttrack = revisarFasttrack("/ip firewall filter\nadd action=fasttrack-connection chain=forward\n/ip firewall mangle\nadd per-connection-classifier=both-addresses-and-ports:2/0\n");
+assert.strictEqual(fasttrack.filas[0].estado, "falta");
+assert.ok(revisarFasttrack("add action=fasttrack-connection disabled=yes\nadd per-connection-classifier=both-addresses-and-ports:2/0").filas[0].estado === "ok");
+assert.ok(revisarFasttrack("add comment=hola").error);
+
+const interfaces = leerInterfaces("0 R name=ether1 type=ether\n1   name=ether2 type=ether\n");
+assert.strictEqual(interfaces.filas[0].estado, "ok");
+assert.strictEqual(interfaces.filas[1].texto, "no está running");
+assert.ok(leerInterfaces("name=ether1 running=no").filas[0].estado === "falta");
+
+const natRevisado = revisarNat("add action=masquerade chain=srcnat out-interface=ether1\nadd action=dst-nat chain=dstnat protocol=tcp dst-port=443 to-addresses=192.168.88.10\n");
+assert.ok(natRevisado.filas.some((fila) => fila.tipo === "masquerade" && fila.estado === "revisar"));
+assert.ok(natRevisado.filas.some((fila) => fila.tipo === "dst-nat" && fila.estado === "falta"));
+const natCerrado = revisarNat("add action=masquerade chain=srcnat src-address=192.168.88.0/24\nadd action=dst-nat chain=dstnat dst-port=443\nadd chain=forward action=accept connection-nat-state=dstnat\n");
+assert.ok(natCerrado.filas.every((fila) => fila.estado === "ok"));
+
+const recursos = leerRecursos("uptime: 3d2h10m\nversion: 7.16.1 (stable)\ncpu-load: 12%\n");
+assert.strictEqual(recursos.version, "7.16.1 (stable)");
+assert.ok(recursos.texto.includes("12%"));
+assert.ok(leerRecursos("hola").error);
+
+const origen = revisarOrigen("/ip firewall filter\nadd chain=input action=accept connection-state=established,related\nadd chain=input action=accept protocol=tcp dst-port=8291\n");
+assert.strictEqual(origen.filas[0].estado, "ok");
+assert.strictEqual(origen.filas[1].estado, "falta");
+assert.ok(revisarOrigen("/ip firewall filter\nadd chain=input action=accept src-address=192.168.88.0/24").filas[0].estado === "ok");
+
+const alertas = agruparAlertas("2026-11-28 23:00:00 enlace caído\n2026-11-28 23:10:00 enlace caído\n2026-11-28 23:40:00 disco lleno\n");
+assert.strictEqual(alertas.filas[0].cuenta, 2);
+assert.strictEqual(alertas.filas[0].primera, "2026-11-28 23:00:00");
+assert.strictEqual(alertas.filas[0].ultima, "2026-11-28 23:10:00");
+assert.ok(agruparAlertas("   ").error);
+
+const logins = leerLogins("login failure for user admin from 203.0.113.5 via winbox\nlogin failure for user admin from 203.0.113.5 via ssh\nlogin failure for user api from 198.51.100.8 via api\n");
+assert.strictEqual(logins.filas[0].usuario, "admin");
+assert.strictEqual(logins.filas[0].cuenta, 2);
+assert.ok(leerLogins("login ok").error);
+
+const guardia = huecoGuardia({ texto: "2026-11-28 10:00:00 a\n2026-11-28 10:05:00 b\n2026-11-28 11:00:00 c\n", minutos: "15" });
+assert.strictEqual(guardia.filas.length, 1);
+assert.strictEqual(guardia.filas[0].minutos, 55);
+const noche = huecoGuardia({ texto: "23:50 a\n00:10 b\n", minutos: "15" });
+assert.strictEqual(noche.filas.length, 1);
+assert.strictEqual(noche.filas[0].minutos, 20);
+assert.ok(huecoGuardia({ texto: "sin hora", minutos: "15" }).error);
+
+const syslog = leerSyslog("<134>Nov 28 23:10:00 router sshd: Failed password\n");
+assert.strictEqual(syslog.filas[0].severidad, "info");
+assert.strictEqual(syslog.filas[0].equipo, "router");
+assert.ok(syslog.filas[0].mensaje.includes("Failed password"));
+assert.ok(leerSyslog("   ").error);
+
+assert.strictEqual(revisarCors("Access-Control-Allow-Origin: *\nAccess-Control-Allow-Credentials: true\n").estado, "falta");
+assert.strictEqual(revisarCors("Access-Control-Allow-Origin: https://ejemplo.test\nAccess-Control-Allow-Credentials: true\n").estado, "ok");
+assert.ok(revisarCors("Server: nginx").error);
+
+const csp = revisarCsp("Content-Security-Policy: script-src 'self' 'unsafe-inline' 'unsafe-eval'");
+assert.ok(csp.filas.some((fila) => fila.texto.includes("unsafe-inline")));
+assert.ok(csp.filas.some((fila) => fila.texto.includes("sin default-src")));
+assert.ok(revisarCsp("default-src 'self'").filas[0].estado === "ok");
+
+const sri = revisarSri('<script src="https://ejemplo.test/app.js"></script>\n<script src="app.js" integrity="sha384-abc"></script>\n<script>console.log(1)</script>');
+assert.strictEqual(sri.filas[0].estado, "falta");
+assert.strictEqual(sri.filas[1].estado, "ok");
+assert.ok(sri.aviso.includes("en línea"));
+assert.ok(!sri.texto.includes("console.log"));
+
+const banner = leerBanner("SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13");
+assert.strictEqual(banner.protocolo, "2.0");
+assert.ok(banner.software.startsWith("OpenSSH_9.6p1"));
+assert.ok(leerBanner("hola").error);
+
+assert.ok(explicarPuerto("8291").texto.includes("Winbox"));
+assert.ok(explicarPuerto("sip").texto.includes("5060"));
+assert.ok(explicarPuerto("99999").error);
+
+assert.ok(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(generarUuid().texto));
+
+const codificado = convertirBase64("cañón", "codificar");
+assert.strictEqual(convertirBase64(codificado.texto, "decodificar").texto, "cañón");
+assert.ok(convertirBase64("@@@", "decodificar").error);
+
+assert.ok(compararSemver("1.2.3", "1.2.4").texto.includes("1.2.4 es mayor"));
+assert.strictEqual(compararSemver("1.0.0-alpha", "1.0.0").orden, -1);
+assert.ok(compararSemver("1.0", "1.0.0").error);
+
+assert.strictEqual(convertirUnidades({ cantidad: "100", desde: "mbps" }).texto, "100 Mbps son 12.5 MB/s");
+assert.strictEqual(convertirUnidades({ cantidad: "12.5", desde: "mb" }).texto, "12.5 MB/s son 100 Mbps");
+assert.ok(convertirUnidades({ cantidad: "-1", desde: "mbps" }).error);
+
 const portada = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 assert.ok(portada.includes('href="herramientas/"'));
 assert.ok(!portada.includes("tarjetaHerramienta"));
 const indice = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 assert.ok(indice.includes("catalogo.json"));
 assert.ok(indice.includes("Esqueletos y lecturas de RouterOS v7"));
+assert.ok(indice.includes("No se conecta a ningún equipo."));
 assert.ok(indice.includes('id="busca"'));
 
 const catalogo = JSON.parse(fs.readFileSync(path.join(__dirname, "catalogo.json"), "utf8"));
-assert.deepStrictEqual(catalogo.secciones.map((seccion) => seccion.nombre), ["MikroTik", "Revisión", "Desarrollo"]);
+assert.deepStrictEqual(catalogo.secciones.map((seccion) => seccion.nombre), ["MikroTik", "Alertas", "Revisión", "Desarrollo"]);
 for (const seccion of catalogo.secciones) {
   for (const herramienta of seccion.herramientas) {
     assert.ok(herramienta.nombre && herramienta.resumen && herramienta.href);

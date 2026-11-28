@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Logins fallidos RouterOS v7</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../">← herramientas/</a>
+    <h1>Logins fallidos RouterOS v7</h1>
+    <p class="que">Cuenta los login failure por usuario y por origen.</p>
+    <form id="formulario">
+      <label for="texto">Log</label>
+      <textarea id="texto" spellcheck="false">nov/28 23:10:01 system,error,critical login failure for user admin from 203.0.113.5 via winbox
+nov/28 23:11:00 system,error,critical login failure for user admin from 203.0.113.5 via ssh
+nov/28 23:12:00 system,error,critical login failure for user api from 198.51.100.8 via api</textarea>
+      <button type="submit">Contar</button>
+    </form>
+    <div class="resultado"><pre id="aviso" class="aviso"></pre><pre id="salida"></pre></div>
+  </div>
+  <script src="logins.js"></script>
+  <script>
+    function pintar() {
+      const dato = leerLogins(document.getElementById("texto").value);
+      document.getElementById("aviso").textContent = dato.error || dato.aviso;
+      document.getElementById("salida").textContent = dato.texto || "";
+    }
+    document.getElementById("formulario").addEventListener("submit", (evento) => { evento.preventDefault(); pintar(); });
+    pintar();
+  </script>
+</body>
+</html>

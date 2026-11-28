@@ -8,16 +8,19 @@
         { "nombre": "Solapes de redes", "resumen": "Pegas varias redes y marca cuáles se pisan.", "href": "herramientas/solapes/" },
         { "nombre": "Lector de firewall RouterOS v7", "resumen": "Traduce un export de MikroTik: qué entra, qué sale y qué regla lo corta.", "href": "herramientas/firewall/" },
         { "nombre": "Revisión de input RouterOS v7", "resumen": "Mira si la cadena input del export acepta lo establecido, tira los invalid y cierra el resto.", "href": "herramientas/input/" },
+        { "nombre": "Input sin origen RouterOS v7", "resumen": "Accept de input que no limitan el origen ni se quedan en el tráfico de vuelta.", "href": "herramientas/origen/" },
         { "nombre": "Lector de logs RouterOS v7", "resumen": "Saca protocolo, origen y destino de un log de firewall de RouterOS v7.", "href": "herramientas/logs/" },
         { "nombre": "Listas de direcciones RouterOS v7", "resumen": "IPs, redes o un rango corto, escritos como address-list.", "href": "herramientas/listas/" },
         { "nombre": "Pool DHCP RouterOS v7", "resumen": "Pool y red DHCP. Si hace falta, dos rutas por defecto con check-gateway.", "href": "herramientas/dhcp/" },
         { "nombre": "Leases DHCP RouterOS v7", "resumen": "IP, MAC, nombre y si el lease está bound.", "href": "herramientas/leases/" },
         { "nombre": "VLAN RouterOS v7", "resumen": "Trunk y puertos de acceso en un bridge con vlan-filtering.", "href": "herramientas/vlan/" },
         { "nombre": "Bonding RouterOS v7", "resumen": "Dos o más bocas en un 802.3ad, para revisar antes de pegarlo.", "href": "herramientas/bonding/" },
+        { "nombre": "Interfaces RouterOS v7", "resumen": "De un interface print, las que no están running.", "href": "herramientas/interfaces/" },
         { "nombre": "VRRP RouterOS v7", "resumen": "Dos routers y una IP virtual. Manda el de mayor prioridad.", "href": "herramientas/vrrp/" },
         { "nombre": "OSPF RouterOS v7", "resumen": "Instancia, área, costes y una plantilla por interfaz, para revisar antes de pegarlo.", "href": "herramientas/ospf/" },
         { "nombre": "Policy routing RouterOS v7", "resumen": "Marca un origen y lo saca por otra puerta, sin tocar la ruta de main.", "href": "herramientas/policy/" },
         { "nombre": "Balanceo PCC RouterOS v7", "resumen": "Reparte las conexiones de la LAN entre dos WAN.", "href": "herramientas/pcc/" },
+        { "nombre": "Fasttrack y PCC RouterOS v7", "resumen": "Avisa si el fasttrack puede saltarse el mangle del balanceo.", "href": "herramientas/fasttrack/" },
         { "nombre": "Rutas RouterOS v7", "resumen": "Rutas por defecto, distance y si falta check-gateway.", "href": "herramientas/rutas/" },
         { "nombre": "Generador de túnel RouterOS v7", "resumen": "Esqueleto IPIP, EoIP o L2TP de los dos extremos, para revisar antes de aplicarlo.", "href": "herramientas/tunel/" },
         { "nombre": "WireGuard RouterOS v7", "resumen": "Las dos sedes: interfaz, peer, dirección y la ruta de la LAN remota.", "href": "herramientas/wireguard/" },
@@ -26,18 +29,29 @@
         { "nombre": "PPPoE RouterOS v7", "resumen": "Cliente de acceso o servidor con un secreto de ejemplo.", "href": "herramientas/pppoe/" },
         { "nombre": "dst-nat RouterOS v7", "resumen": "Publica un puerto y escribe la regla de forward que le corresponde.", "href": "herramientas/dstnat/" },
         { "nombre": "Hairpin NAT RouterOS v7", "resumen": "Llegar a un equipo de la LAN usando su IP pública.", "href": "herramientas/hairpin/" },
+        { "nombre": "Revisión de NAT RouterOS v7", "resumen": "Masquerade sin src-address y dst-nat sin su forward.", "href": "herramientas/nat/" },
         { "nombre": "Colas PCQ RouterOS v7", "resumen": "Reparte la bajada y la subida de una LAN a partir del ancho de la línea.", "href": "herramientas/pcq/" },
         { "nombre": "Netwatch RouterOS v7", "resumen": "Vigila dos puertas y avisa cuando una cae.", "href": "herramientas/netwatch/" },
         { "nombre": "Troncal SIP RouterOS v7", "resumen": "Ficha de la troncal y las reglas del perímetro, sin la clave.", "href": "herramientas/sip/" },
         { "nombre": "Helper SIP RouterOS v7", "resumen": "Avisa si el helper sip de service-port sigue activo.", "href": "herramientas/helper/" },
         { "nombre": "Vecinos RouterOS v7", "resumen": "Pega un neighbor print y saca interfaz, dirección e identidad.", "href": "herramientas/vecinos/" },
         { "nombre": "Router nuevo RouterOS v7", "resumen": "Identidad, hora, DNS y Winbox solo desde la red de administración.", "href": "herramientas/router/" },
+        { "nombre": "Recursos RouterOS v7", "resumen": "Versión, uptime y CPU de un /system resource print.", "href": "herramientas/recursos/" },
         { "nombre": "DNS estático RouterOS v7", "resumen": "Nombres y sus IPs, escritos como /ip dns static.", "href": "herramientas/dns/" },
         { "nombre": "Usuarios RouterOS v7", "resumen": "Marca el grupo full y los nombres que parecen de API.", "href": "herramientas/usuarios/" },
         { "nombre": "Revisión de servicios RouterOS v7", "resumen": "Marca Winbox, API, FTP o la web abiertos a cualquiera.", "href": "herramientas/servicios/" },
         { "nombre": "Copia de seguridad RouterOS v7", "resumen": "Un script que manda el backup a un correo o a un FTP.", "href": "herramientas/copia/" },
         { "nombre": "Diferencia de exports RouterOS v7", "resumen": "Marca lo que entra y lo que sale entre dos exports.", "href": "herramientas/diff/" },
         { "nombre": "Limpiar export RouterOS v7", "resumen": "Quita contraseñas y claves privadas de un export antes de enviarlo.", "href": "herramientas/limpiar/" }
+      ]
+    },
+    {
+      "nombre": "Alertas",
+      "herramientas": [
+        { "nombre": "Agrupar alertas", "resumen": "El mismo texto, cuántas veces, y la primera y la última hora.", "href": "herramientas/alertas/" },
+        { "nombre": "Logins fallidos RouterOS v7", "resumen": "Cuenta los login failure por usuario y por origen.", "href": "herramientas/logins/" },
+        { "nombre": "Hueco de guardia", "resumen": "Si entre dos avisos pasan más de X minutos, la cola se quedó callada.", "href": "herramientas/guardia/" },
+        { "nombre": "Syslog", "resumen": "Severidad, equipo y mensaje, en columnas.", "href": "herramientas/syslog/" }
       ]
     },
     {
@@ -53,7 +67,11 @@
         { "nombre": "Set-Cookie", "resumen": "Marca si faltan Secure, HttpOnly o SameSite. El valor no se repite.", "href": "herramientas/cookie/" },
         { "nombre": "SPF y DMARC", "resumen": "Qué autoriza el SPF y qué política tiene el DMARC. No consulta el DNS.", "href": "herramientas/spf/" },
         { "nombre": "URL", "resumen": "Esquema, host, ruta y parámetros. Avisa si el host va en punycode.", "href": "herramientas/url/" },
-        { "nombre": "Cabeceras de correo", "resumen": "Authentication-Results: si SPF, DKIM o DMARC salen en fail.", "href": "herramientas/correo/" }
+        { "nombre": "Cabeceras de correo", "resumen": "Authentication-Results: si SPF, DKIM o DMARC salen en fail.", "href": "herramientas/correo/" },
+        { "nombre": "CORS", "resumen": "Marca un origen * cuando va con credenciales.", "href": "herramientas/cors/" },
+        { "nombre": "CSP", "resumen": "Marca unsafe-inline, unsafe-eval y la falta de default-src.", "href": "herramientas/csp/" },
+        { "nombre": "SRI", "resumen": "Scripts con src a los que les falta integrity.", "href": "herramientas/sri/" },
+        { "nombre": "Banner SSH", "resumen": "Protocolo y software de un banner pegado. No abre conexión.", "href": "herramientas/banner/" }
       ]
     },
     {
@@ -72,7 +90,12 @@
         { "nombre": "CSV a JSON", "resumen": "La primera línea son las cabeceras.", "href": "herramientas/csv/" },
         { "nombre": "Hexadecimal y decimal", "resumen": "Pasa de uno al otro, hasta 64 bits.", "href": "herramientas/bases/" },
         { "nombre": "Calculadora IPv6", "resumen": "Dirección, red, primera y última. Acepta ::.", "href": "herramientas/ipv6/" },
-        { "nombre": "Ocultar .env", "resumen": "Deja las claves y sustituye los valores por OCULTO.", "href": "herramientas/env/" }
+        { "nombre": "Ocultar .env", "resumen": "Deja las claves y sustituye los valores por OCULTO.", "href": "herramientas/env/" },
+        { "nombre": "Puertos", "resumen": "Tabla local de 443, 5060, 8291, 8728 y otros de red y voz.", "href": "herramientas/puertos/" },
+        { "nombre": "UUID", "resumen": "Genera un UUID versión 4.", "href": "herramientas/uuid/" },
+        { "nombre": "Base64", "resumen": "De texto a base64 y al revés.", "href": "herramientas/base64/" },
+        { "nombre": "Semver", "resumen": "Dice cuál de dos versiones es mayor.", "href": "herramientas/semver/" },
+        { "nombre": "Mbps y MB/s", "resumen": "Pasa de megabits por segundo a megabytes por segundo.", "href": "herramientas/unidades/" }
       ]
     }
   ]
