@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hairpin NAT RouterOS v7</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>Hairpin NAT RouterOS v7</h1>
+    <p class="que">Publica un puerto y permite llegar a ese equipo desde la propia LAN usando la IP pública. No lo aplica.</p>
+    <form id="formulario">
+      <div class="fila">
+        <div>
+          <label for="protocolo">Protocolo</label>
+          <select id="protocolo"><option value="tcp">tcp</option><option value="udp">udp</option></select>
+        </div>
+        <div>
+          <label for="puerto">Puerto</label>
+          <input id="puerto" value="443">
+        </div>
+      </div>
+      <div class="fila">
+        <div>
+          <label for="publica">IP pública</label>
+          <input id="publica" value="203.0.113.10">
+        </div>
+        <div>
+          <label for="interna">IP interna</label>
+          <input id="interna" value="192.168.88.10">
+        </div>
+      </div>
+      <label for="lan">LAN</label>
+      <input id="lan" value="192.168.88.0/24">
+      <button type="submit">Generar</button>
+    </form>
+    <div class="resultado"><pre id="aviso" class="aviso"></pre><pre id="salida"></pre></div>
+  </div>
+  <script src="hairpin.js"></script>
+  <script>
+    function pintar() {
+      const dato = esqueletoHairpin({
+        protocolo: document.getElementById("protocolo").value,
+        puerto: document.getElementById("puerto").value,
+        publica: document.getElementById("publica").value,
+        interna: document.getElementById("interna").value,
+        lan: document.getElementById("lan").value,
+      });
+      document.getElementById("aviso").textContent = dato.error || dato.aviso;
+      document.getElementById("salida").textContent = dato.texto || "";
+    }
+    document.getElementById("formulario").addEventListener("submit", (evento) => { evento.preventDefault(); pintar(); });
+    pintar();
+  </script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>security.txt</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>security.txt</h1>
+    <p class="que">Mira si hay Contact y Expires, y si el contacto y la fecha tienen forma.</p>
+    <form id="formulario">
+      <label for="texto">Fichero</label>
+      <textarea id="texto" spellcheck="false">Contact: mailto:seguridad@ejemplo.test
+Expires: 2027-11-28T00:00:00.000Z
+Preferred-Languages: es, en</textarea>
+      <button type="submit">Revisar</button>
+    </form>
+    <div class="resultado"><pre id="aviso" class="aviso"></pre><pre id="salida"></pre></div>
+  </div>
+  <script src="securitytxt.js"></script>
+  <script>
+    function pintar() {
+      const dato = revisarSecurityTxt(document.getElementById("texto").value, Date.now());
+      document.getElementById("aviso").textContent = dato.error || dato.aviso;
+      document.getElementById("salida").textContent = dato.texto || "";
+    }
+    document.getElementById("formulario").addEventListener("submit", (evento) => { evento.preventDefault(); pintar(); });
+    pintar();
+  </script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Docker Compose</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>Docker Compose</h1>
+    <p class="que">Imagen, puertos y un volumen. Sale un compose corto. No crea el contenedor.</p>
+    <form id="formulario">
+      <div class="fila">
+        <div>
+          <label for="servicio">Servicio</label>
+          <input id="servicio" value="web">
+        </div>
+        <div>
+          <label for="imagen">Imagen</label>
+          <input id="imagen" value="nginx:alpine">
+        </div>
+      </div>
+      <label for="puertos">Puertos</label>
+      <input id="puertos" value="8080:80">
+      <label for="volumen">Volumen</label>
+      <input id="volumen" value="./datos:/usr/share/nginx/html">
+      <button type="submit">Generar</button>
+    </form>
+    <div class="resultado"><pre id="aviso" class="aviso"></pre><pre id="salida"></pre></div>
+  </div>
+  <script src="compose.js"></script>
+  <script>
+    function pintar() {
+      const dato = esqueletoCompose({
+        servicio: document.getElementById("servicio").value,
+        imagen: document.getElementById("imagen").value,
+        puertos: document.getElementById("puertos").value,
+        volumen: document.getElementById("volumen").value,
+      });
+      document.getElementById("aviso").textContent = dato.error || dato.aviso;
+      document.getElementById("salida").textContent = dato.texto || "";
+    }
+    document.getElementById("formulario").addEventListener("submit", (evento) => { evento.preventDefault(); pintar(); });
+    pintar();
+  </script>
+</body>
+</html>

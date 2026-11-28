@@ -31,6 +31,25 @@ cargar("router/router.js");
 cargar("netwatch/netwatch.js");
 cargar("sip/sip.js");
 cargar("limpiar/limpiar.js");
+cargar("pcc/pcc.js");
+cargar("hairpin/hairpin.js");
+cargar("pppoe/pppoe.js");
+cargar("vrrp/vrrp.js");
+cargar("vecinos/vecinos.js");
+cargar("openvpn/openvpn.js");
+cargar("servicios/servicios.js");
+cargar("copia/copia.js");
+cargar("jwt/jwt.js");
+cargar("certificado/certificado.js");
+cargar("peticion/peticion.js");
+cargar("hashes/hashes.js");
+cargar("securitytxt/securitytxt.js");
+cargar("compose/compose.js");
+cargar("regex/regex.js");
+cargar("json/json.js");
+cargar("cron/cron.js");
+cargar("contraste/contraste.js");
+cargar("epoch/epoch.js");
 
 const red = describirRed("192.168.88.1/24");
 assert.strictEqual(red.red, "192.168.88.0");
@@ -535,5 +554,111 @@ assert.ok(limpio.texto.includes('public-key="VISIBLE"'));
 assert.ok(limpio.texto.includes('ipsec-secret="QUITADO"'));
 assert.strictEqual(limpiarExport("add name=ether1 comment=hola").quitados, 0);
 assert.ok(limpiarExport("   ").error);
+
+const pcc = esqueletoPcc({ lan: "LAN", cara1: "ether1", puerta1: "203.0.113.1", cara2: "ether2", puerta2: "198.51.100.1" });
+assert.ok(pcc.texto.includes("both-addresses-and-ports:2/0"));
+assert.ok(pcc.texto.includes("gateway=198.51.100.1 routing-table=wan2"));
+assert.ok(esqueletoPcc({ lan: "LAN", cara1: "ether1", puerta1: "203.0.113.1", cara2: "ether1", puerta2: "198.51.100.1" }).error);
+
+const hairpin = esqueletoHairpin({ protocolo: "tcp", puerto: "443", publica: "203.0.113.10", interna: "192.168.88.10", lan: "192.168.88.8/24" });
+assert.ok(hairpin.texto.includes("action=masquerade"));
+assert.ok(hairpin.texto.includes("src-address=192.168.88.0/24"));
+assert.ok(hairpin.texto.includes("to-addresses=192.168.88.10"));
+
+assert.ok(esqueletoPppoe({ modo: "cliente", usuario: "sede", interfaz: "ether1" }).texto.includes("add-default-route=yes"));
+assert.ok(esqueletoPppoe({ modo: "servidor", usuario: "sede", interfaz: "ether1", local: "10.20.0.1", desde: "10.20.0.2", hasta: "10.20.0.254" }).texto.includes("ranges=10.20.0.2-10.20.0.254"));
+
+const vrrp = esqueletoVrrp({ interfaz: "bridge", vrid: "10", virtual: "192.168.88.1/24", ipA: "192.168.88.2", ipB: "192.168.88.3", prioridadA: "150", prioridadB: "100" });
+assert.ok(vrrp.ladoA.includes("priority=150"));
+assert.ok(vrrp.ladoB.includes("address=192.168.88.1/24 interface=vrrp-lan"));
+assert.ok(esqueletoVrrp({ interfaz: "bridge", vrid: "10", virtual: "192.168.88.1/24", ipA: "192.168.88.1", ipB: "192.168.88.3", prioridadA: "150", prioridadB: "100" }).error);
+
+const vecinos = leerVecinos('0 interface=ether1 address=192.168.88.1 mac-address=AA:BB:CC:DD:EE:FF identity="oficina" version="7.16.1"');
+assert.strictEqual(vecinos.filas[0].identidad, "oficina");
+assert.strictEqual(vecinos.filas[0].direccion, "192.168.88.1");
+assert.ok(leerVecinos("hola").error);
+
+const ovpn = esqueletoOpenvpn({ servidor: "203.0.113.10", puerto: "1194", usuario: "sede", local: "10.30.0.1", remoto: "10.30.0.2" });
+assert.ok(ovpn.servidor.includes("cipher=aes256-gcm"));
+assert.ok(ovpn.cliente.includes("add-default-route=no"));
+assert.ok(ovpn.servidor.includes('password="CAMBIA-ESTA-CLAVE"'));
+
+const servicios = revisarServicios("/ip service\nset telnet disabled=yes\nset winbox port=8291\nset ssh address=192.168.88.0/24\n");
+assert.ok(servicios.filas.some((fila) => fila.servicio === "telnet" && fila.estado === "ok"));
+assert.ok(servicios.filas.some((fila) => fila.servicio === "winbox" && fila.estado === "falta"));
+assert.ok(servicios.filas.some((fila) => fila.servicio === "ssh" && fila.estado === "ok"));
+assert.ok(revisarServicios("/ip address\n").error);
+
+assert.ok(esqueletoCopia({ modo: "correo", hora: "03:00", destino: "copias@ejemplo.test" }).texto.includes("copias@ejemplo.test"));
+assert.ok(esqueletoCopia({ modo: "ftp", hora: "03:00", destino: "ftp.ejemplo.test" }).texto.includes("mode=ftp"));
+assert.ok(esqueletoCopia({ modo: "correo", hora: "3am", destino: "copias@ejemplo.test" }).error);
+
+const jwt = leerJwt("eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJhIiwiZXhwIjoxfQ.firma", 5_000);
+assert.ok(jwt.aviso.includes("none"));
+assert.ok(jwt.aviso.includes("exp ya ha pasado"));
+assert.ok(jwt.texto.includes('"sub": "a"'));
+assert.ok(leerJwt("no-es-jwt", 0).error);
+
+const pemTiempos = Buffer.from([
+  0x55, 0x04, 0x03, 0x0c, 12, ...Buffer.from("ejemplo.test"),
+  0x17, 13, ...Buffer.from("261128000000Z"),
+  0x18, 15, ...Buffer.from("20271128000000Z"),
+]);
+const pem = `-----BEGIN CERTIFICATE-----\n${pemTiempos.toString("base64")}\n-----END CERTIFICATE-----`;
+const cert = leerCertificado(pem, Date.UTC(2026, 10, 28, 12));
+assert.ok(cert.texto.includes("ejemplo.test"));
+assert.strictEqual(cert.aviso, "Sigue en fecha.");
+const caducado = leerCertificado("Subject: CN = viejo.test\nNot Before: Nov 28 00:00:00 2020 GMT\nNot After : Nov 28 00:00:00 2021 GMT\n", Date.UTC(2026, 10, 28));
+assert.strictEqual(caducado.aviso, "Está caducado.");
+
+const peticion = leerPeticion("GET /admin HTTP/1.1\nHost: ejemplo.test\nX-Original-URL: /privado\nAuthorization: Bearer secreto\n");
+assert.ok(peticion.aviso.includes("X-Original-URL"));
+assert.ok(peticion.texto.includes("Authorization: (oculto)"));
+assert.ok(!peticion.texto.includes("secreto"));
+assert.ok(leerPeticion("GET / HTTP/1.1\nX-Forwarded-For: 1.1.1.1\n").aviso.includes("Falta Host"));
+
+assert.strictEqual(compararHashes("aa".repeat(32), "AA".repeat(32)).aviso, "Son el mismo.");
+assert.ok(compararHashes("aa".repeat(32), "ab".repeat(32)).aviso.includes("No son el mismo"));
+assert.ok(compararHashes("zz", "aa").error);
+
+const security = revisarSecurityTxt("Contact: mailto:a@b.c\nExpires: 2020-01-01T00:00:00.000Z\n", Date.UTC(2026, 0, 1));
+assert.ok(security.filas.some((fila) => fila.campo === "Expires" && fila.texto === "ya caducó"));
+assert.ok(revisarSecurityTxt("Contact: seguridad@ejemplo.test\nExpires: 2027-01-01T00:00:00.000Z\n", Date.UTC(2026, 0, 1)).filas.some((fila) => fila.estado === "falta"));
+
+assert.ok(esqueletoCompose({ servicio: "web", imagen: "nginx:alpine", puertos: "8080:80", volumen: "./datos:/datos" }).texto.includes('      - "8080:80"'));
+assert.ok(esqueletoCompose({ servicio: "Web", imagen: "nginx", puertos: "" }).error);
+
+const regex = probarRegex("a+", "baac");
+assert.ok(regex.texto.includes("1: aa"));
+assert.ok(probarRegex("(a+)+", "aaaa").error);
+
+const json = formatearJson('{"b":1,"a":2}');
+assert.ok(json.texto.includes('\n  "a": 2'));
+assert.ok(formatearJson("{").error);
+
+assert.ok(explicarCron("30 8 * * 1-5").texto.includes("08:30"));
+assert.ok(explicarCron("30 8 * * 1-5").texto.includes("lunes"));
+assert.ok(explicarCron("0 3 * * *").texto.startsWith("A las 03:00"));
+assert.ok(explicarCron("* * *").error);
+
+const claro = contrasteColor("#000000", "#ffffff");
+assert.ok(claro.ratio > 20);
+assert.ok(claro.aviso.includes("Pasa AA"));
+assert.ok(contrasteColor("#ffffff", "#eeeeee").aviso.includes("No llega"));
+
+const epoch = convertirEpoch("0");
+assert.strictEqual(epoch.segundos, 0);
+assert.ok(epoch.texto.includes("1970"));
+assert.ok(epoch.texto.includes("1:00"));
+assert.strictEqual(convertirEpoch("2026-11-28T23:00:00Z").segundos, Math.floor(Date.parse("2026-11-28T23:00:00Z") / 1000));
+
+const catalogo = JSON.parse(fs.readFileSync(path.join(__dirname, "catalogo.json"), "utf8"));
+assert.deepStrictEqual(catalogo.secciones.map((seccion) => seccion.nombre), ["MikroTik", "Revisión", "Desarrollo"]);
+for (const seccion of catalogo.secciones) {
+  for (const herramienta of seccion.herramientas) {
+    assert.ok(herramienta.nombre && herramienta.resumen && herramienta.href);
+    assert.ok(fs.existsSync(path.join(__dirname, "..", herramienta.href, "index.html")));
+  }
+}
 
 console.log("ok");

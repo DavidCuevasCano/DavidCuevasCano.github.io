@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VRRP RouterOS v7</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>VRRP RouterOS v7</h1>
+    <p class="que">Dos routers, una IP virtual. Manda el de mayor prioridad. No lo aplica.</p>
+    <form id="formulario">
+      <div class="fila">
+        <div>
+          <label for="interfaz">Interfaz</label>
+          <input id="interfaz" value="bridge">
+        </div>
+        <div>
+          <label for="vrid">VRID</label>
+          <input id="vrid" value="10">
+        </div>
+      </div>
+      <label for="virtual">IP virtual</label>
+      <input id="virtual" value="192.168.88.1/24">
+      <div class="fila">
+        <div>
+          <label for="ip-a">IP del router A</label>
+          <input id="ip-a" value="192.168.88.2">
+        </div>
+        <div>
+          <label for="prio-a">Prioridad A</label>
+          <input id="prio-a" value="150">
+        </div>
+      </div>
+      <div class="fila">
+        <div>
+          <label for="ip-b">IP del router B</label>
+          <input id="ip-b" value="192.168.88.3">
+        </div>
+        <div>
+          <label for="prio-b">Prioridad B</label>
+          <input id="prio-b" value="100">
+        </div>
+      </div>
+      <button type="submit">Generar</button>
+    </form>
+    <div class="resultado"><pre id="aviso" class="aviso"></pre><pre id="lado-a"></pre><pre id="lado-b"></pre></div>
+  </div>
+  <script src="vrrp.js"></script>
+  <script>
+    function pintar() {
+      const dato = esqueletoVrrp({
+        interfaz: document.getElementById("interfaz").value,
+        vrid: document.getElementById("vrid").value,
+        virtual: document.getElementById("virtual").value,
+        ipA: document.getElementById("ip-a").value,
+        prioridadA: document.getElementById("prio-a").value,
+        ipB: document.getElementById("ip-b").value,
+        prioridadB: document.getElementById("prio-b").value,
+      });
+      document.getElementById("aviso").textContent = dato.error || dato.aviso;
+      document.getElementById("lado-a").textContent = dato.ladoA || "";
+      document.getElementById("lado-b").textContent = dato.ladoB || "";
+    }
+    document.getElementById("formulario").addEventListener("submit", (evento) => { evento.preventDefault(); pintar(); });
+    pintar();
+  </script>
+</body>
+</html>

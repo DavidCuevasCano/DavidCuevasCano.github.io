@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expresión regular</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>Expresión regular</h1>
+    <p class="que">Un patrón y un texto. Marca lo que casa, con la posición.</p>
+    <form id="formulario">
+      <label for="patron">Patrón</label>
+      <input id="patron" value="\d{1,3}(?:\.\d{1,3}){3}">
+      <label for="texto">Texto</label>
+      <textarea id="texto" spellcheck="false">La puerta es 203.0.113.1 y el servidor 192.168.88.10.</textarea>
+      <button type="submit">Probar</button>
+    </form>
+    <div class="resultado"><pre id="aviso" class="aviso"></pre><pre id="salida"></pre></div>
+  </div>
+  <script src="regex.js"></script>
+  <script>
+    function pintar() {
+      const dato = probarRegex(document.getElementById("patron").value, document.getElementById("texto").value);
+      document.getElementById("aviso").textContent = dato.error || dato.aviso;
+      document.getElementById("salida").textContent = dato.texto || "";
+    }
+    document.getElementById("formulario").addEventListener("submit", (evento) => { evento.preventDefault(); pintar(); });
+    pintar();
+  </script>
+</body>
+</html>

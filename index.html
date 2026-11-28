@@ -207,6 +207,14 @@
       font-size: 0.84rem;
       line-height: 1.35;
     }
+    .seccion-herramientas {
+      margin: 1.15rem 0 0.45rem;
+      color: var(--cyan);
+      font: 600 0.78rem/1.2 "IBM Plex Mono", ui-monospace, monospace;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .bloque-herramientas:first-child .seccion-herramientas { margin-top: 0.2rem; }
     .clave { color: var(--blue); font-family: "IBM Plex Mono", ui-monospace, monospace; }
     .status {
       display: flex;
@@ -273,7 +281,7 @@
           </header>
 
           <h2 id="herramientas"><span>ls</span> herramientas/</h2>
-          <div class="tarjetas" id="lista-herramientas">
+          <div id="lista-herramientas">
             <p class="vacio">// la carpeta está vacía</p>
           </div>
 
@@ -355,25 +363,43 @@
   </div>
   <script>
     const lista = document.getElementById("lista-herramientas");
+    function tarjetaHerramienta(herramienta) {
+      const ficha = document.createElement("a");
+      ficha.className = "tarjeta";
+      ficha.href = herramienta.href || "#";
+      const titulo = document.createElement("strong");
+      titulo.textContent = herramienta.nombre;
+      ficha.append(titulo);
+      if (herramienta.resumen) {
+        const linea = document.createElement("span");
+        linea.textContent = herramienta.resumen;
+        ficha.append(linea);
+      }
+      return ficha;
+    }
     fetch("herramientas/catalogo.json", { cache: "no-store" })
       .then((respuesta) => respuesta.json())
-      .then((herramientas) => {
-        if (!Array.isArray(herramientas) || herramientas.length === 0) return;
+      .then((datos) => {
+        const secciones = Array.isArray(datos)
+          ? [{ nombre: "Herramientas", herramientas: datos }]
+          : datos && Array.isArray(datos.secciones) ? datos.secciones : [];
+        const utiles = secciones.filter((seccion) => seccion && Array.isArray(seccion.herramientas) && seccion.herramientas.length);
+        if (!utiles.length) return;
         lista.replaceChildren();
-        for (const herramienta of herramientas) {
-          if (!herramienta || typeof herramienta.nombre !== "string") continue;
-          const ficha = document.createElement("a");
-          ficha.className = "tarjeta";
-          ficha.href = herramienta.href || "#";
-          const titulo = document.createElement("strong");
-          titulo.textContent = herramienta.nombre;
-          ficha.append(titulo);
-          if (herramienta.resumen) {
-            const linea = document.createElement("span");
-            linea.textContent = herramienta.resumen;
-            ficha.append(linea);
+        for (const seccion of utiles) {
+          const bloque = document.createElement("section");
+          bloque.className = "bloque-herramientas";
+          const titulo = document.createElement("p");
+          titulo.className = "seccion-herramientas";
+          titulo.textContent = seccion.nombre || "Herramientas";
+          const rejilla = document.createElement("div");
+          rejilla.className = "tarjetas";
+          for (const herramienta of seccion.herramientas) {
+            if (!herramienta || typeof herramienta.nombre !== "string") continue;
+            rejilla.append(tarjetaHerramienta(herramienta));
           }
-          lista.append(ficha);
+          bloque.append(titulo, rejilla);
+          lista.append(bloque);
         }
       })
       .catch(() => {});

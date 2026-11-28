@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Balanceo PCC RouterOS v7</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>Balanceo PCC RouterOS v7</h1>
+    <p class="que">Reparte las conexiones de la LAN entre dos WAN y deja el respaldo en main. No lo aplica.</p>
+    <form id="formulario">
+      <label for="lan">Lista de la LAN</label>
+      <input id="lan" value="LAN">
+      <div class="fila">
+        <div>
+          <label for="cara1">Interfaz WAN 1</label>
+          <input id="cara1" value="ether1">
+        </div>
+        <div>
+          <label for="puerta1">Puerta WAN 1</label>
+          <input id="puerta1" value="203.0.113.1">
+        </div>
+      </div>
+      <div class="fila">
+        <div>
+          <label for="cara2">Interfaz WAN 2</label>
+          <input id="cara2" value="ether2">
+        </div>
+        <div>
+          <label for="puerta2">Puerta WAN 2</label>
+          <input id="puerta2" value="198.51.100.1">
+        </div>
+      </div>
+      <button type="submit">Generar</button>
+    </form>
+    <div class="resultado"><pre id="aviso" class="aviso"></pre><pre id="salida"></pre></div>
+  </div>
+  <script src="pcc.js"></script>
+  <script>
+    function pintar() {
+      const dato = esqueletoPcc({
+        lan: document.getElementById("lan").value,
+        cara1: document.getElementById("cara1").value,
+        puerta1: document.getElementById("puerta1").value,
+        cara2: document.getElementById("cara2").value,
+        puerta2: document.getElementById("puerta2").value,
+      });
+      document.getElementById("aviso").textContent = dato.error || dato.aviso;
+      document.getElementById("salida").textContent = dato.texto || "";
+    }
+    document.getElementById("formulario").addEventListener("submit", (evento) => { evento.preventDefault(); pintar(); });
+    pintar();
+  </script>
+</body>
+</html>

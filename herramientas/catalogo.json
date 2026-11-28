@@ -1,122 +1,62 @@
-[
-  {
-    "nombre": "Calculadora RouterOS v7",
-    "resumen": "Máscara, rango, broadcast y el /32 de un enlace.",
-    "href": "herramientas/calculadora/"
-  },
-  {
-    "nombre": "Lector de firewall RouterOS v7",
-    "resumen": "Traduce un export de MikroTik: qué entra, qué sale y qué regla lo corta.",
-    "href": "herramientas/firewall/"
-  },
-  {
-    "nombre": "Ficha de cabeceras",
-    "resumen": "Marca las cabeceras que faltan en una respuesta que pegas.",
-    "href": "herramientas/cabeceras/"
-  },
-  {
-    "nombre": "Generador de túnel RouterOS v7",
-    "resumen": "Esqueleto IPIP, EoIP o L2TP de los dos extremos, para revisar antes de aplicarlo.",
-    "href": "herramientas/tunel/"
-  },
-  {
-    "nombre": "OSPF RouterOS v7",
-    "resumen": "Instancia, área, costes y una plantilla por interfaz, para revisar antes de pegarlo.",
-    "href": "herramientas/ospf/"
-  },
-  {
-    "nombre": "Pool DHCP RouterOS v7",
-    "resumen": "Pool y red DHCP. Si hace falta, dos rutas por defecto con check-gateway.",
-    "href": "herramientas/dhcp/"
-  },
-  {
-    "nombre": "Revisión de input RouterOS v7",
-    "resumen": "Mira si la cadena input del export acepta lo establecido, tira los invalid y cierra el resto.",
-    "href": "herramientas/input/"
-  },
-  {
-    "nombre": "Lector de logs RouterOS v7",
-    "resumen": "Saca protocolo, origen y destino de un log de firewall de RouterOS v7.",
-    "href": "herramientas/logs/"
-  },
-  {
-    "nombre": "VLAN RouterOS v7",
-    "resumen": "Trunk y puertos de acceso en un bridge con vlan-filtering.",
-    "href": "herramientas/vlan/"
-  },
-  {
-    "nombre": "Policy routing RouterOS v7",
-    "resumen": "Marca un origen y lo saca por otra puerta, sin tocar la ruta de main.",
-    "href": "herramientas/policy/"
-  },
-  {
-    "nombre": "dst-nat RouterOS v7",
-    "resumen": "Publica un puerto y escribe la regla de forward que le corresponde.",
-    "href": "herramientas/dstnat/"
-  },
-  {
-    "nombre": "IPsec L2TP RouterOS v7",
-    "resumen": "Envuelve el L2TP de las dos sedes y deja de aceptar el túnel en claro.",
-    "href": "herramientas/ipsec/"
-  },
-  {
-    "nombre": "Colas PCQ RouterOS v7",
-    "resumen": "Reparte la bajada y la subida de una LAN a partir del ancho de la línea.",
-    "href": "herramientas/pcq/"
-  },
-  {
-    "nombre": "Diferencia de exports RouterOS v7",
-    "resumen": "Marca lo que entra y lo que sale entre dos exports.",
-    "href": "herramientas/diff/"
-  },
-  {
-    "nombre": "Canary token",
-    "resumen": "Una trampa para un sitio privado. Si alguien la abre, tu servidor lo anota.",
-    "href": "herramientas/canary/"
-  },
-  {
-    "nombre": "Chuleta de Docker",
-    "resumen": "Imágenes, contenedores y redes, con los comandos de la hoja antigua ya corregidos.",
-    "href": "herramientas/docker/"
-  },
-  {
-    "nombre": "WireGuard RouterOS v7",
-    "resumen": "Las dos sedes: interfaz, peer, dirección y la ruta de la LAN remota.",
-    "href": "herramientas/wireguard/"
-  },
-  {
-    "nombre": "Solapes de redes",
-    "resumen": "Pegas varias redes y marca cuáles se pisan.",
-    "href": "herramientas/solapes/"
-  },
-  {
-    "nombre": "Listas de direcciones RouterOS v7",
-    "resumen": "IPs, redes o un rango corto, escritos como address-list.",
-    "href": "herramientas/listas/"
-  },
-  {
-    "nombre": "Router nuevo RouterOS v7",
-    "resumen": "Identidad, hora, DNS y Winbox solo desde la red de administración.",
-    "href": "herramientas/router/"
-  },
-  {
-    "nombre": "Netwatch RouterOS v7",
-    "resumen": "Vigila dos puertas y avisa cuando una cae.",
-    "href": "herramientas/netwatch/"
-  },
-  {
-    "nombre": "Troncal SIP RouterOS v7",
-    "resumen": "Ficha de la troncal y las reglas del perímetro, sin la clave.",
-    "href": "herramientas/sip/"
-  },
-  {
-    "nombre": "Limpiar export RouterOS v7",
-    "resumen": "Quita contraseñas y claves privadas de un export antes de enviarlo.",
-    "href": "herramientas/limpiar/"
-  },
-  {
-    "nombre": "Landing corporativa",
-    "resumen": "Página de empresa. Diseño, fuente, animación y los textos se eligen aquí y quedan en el HTML.",
-    "href": "herramientas/landing/"
-  }
-]
+{
+  "secciones": [
+    {
+      "nombre": "MikroTik",
+      "herramientas": [
+        { "nombre": "Calculadora RouterOS v7", "resumen": "Máscara, rango, broadcast y el /32 de un enlace.", "href": "herramientas/calculadora/" },
+        { "nombre": "Solapes de redes", "resumen": "Pegas varias redes y marca cuáles se pisan.", "href": "herramientas/solapes/" },
+        { "nombre": "Lector de firewall RouterOS v7", "resumen": "Traduce un export de MikroTik: qué entra, qué sale y qué regla lo corta.", "href": "herramientas/firewall/" },
+        { "nombre": "Revisión de input RouterOS v7", "resumen": "Mira si la cadena input del export acepta lo establecido, tira los invalid y cierra el resto.", "href": "herramientas/input/" },
+        { "nombre": "Lector de logs RouterOS v7", "resumen": "Saca protocolo, origen y destino de un log de firewall de RouterOS v7.", "href": "herramientas/logs/" },
+        { "nombre": "Listas de direcciones RouterOS v7", "resumen": "IPs, redes o un rango corto, escritos como address-list.", "href": "herramientas/listas/" },
+        { "nombre": "Pool DHCP RouterOS v7", "resumen": "Pool y red DHCP. Si hace falta, dos rutas por defecto con check-gateway.", "href": "herramientas/dhcp/" },
+        { "nombre": "VLAN RouterOS v7", "resumen": "Trunk y puertos de acceso en un bridge con vlan-filtering.", "href": "herramientas/vlan/" },
+        { "nombre": "VRRP RouterOS v7", "resumen": "Dos routers y una IP virtual. Manda el de mayor prioridad.", "href": "herramientas/vrrp/" },
+        { "nombre": "OSPF RouterOS v7", "resumen": "Instancia, área, costes y una plantilla por interfaz, para revisar antes de pegarlo.", "href": "herramientas/ospf/" },
+        { "nombre": "Policy routing RouterOS v7", "resumen": "Marca un origen y lo saca por otra puerta, sin tocar la ruta de main.", "href": "herramientas/policy/" },
+        { "nombre": "Balanceo PCC RouterOS v7", "resumen": "Reparte las conexiones de la LAN entre dos WAN.", "href": "herramientas/pcc/" },
+        { "nombre": "Generador de túnel RouterOS v7", "resumen": "Esqueleto IPIP, EoIP o L2TP de los dos extremos, para revisar antes de aplicarlo.", "href": "herramientas/tunel/" },
+        { "nombre": "WireGuard RouterOS v7", "resumen": "Las dos sedes: interfaz, peer, dirección y la ruta de la LAN remota.", "href": "herramientas/wireguard/" },
+        { "nombre": "IPsec L2TP RouterOS v7", "resumen": "Envuelve el L2TP de las dos sedes y deja de aceptar el túnel en claro.", "href": "herramientas/ipsec/" },
+        { "nombre": "OpenVPN RouterOS v7", "resumen": "Servidor y cliente. El certificado tiene que existir ya.", "href": "herramientas/openvpn/" },
+        { "nombre": "PPPoE RouterOS v7", "resumen": "Cliente de acceso o servidor con un secreto de ejemplo.", "href": "herramientas/pppoe/" },
+        { "nombre": "dst-nat RouterOS v7", "resumen": "Publica un puerto y escribe la regla de forward que le corresponde.", "href": "herramientas/dstnat/" },
+        { "nombre": "Hairpin NAT RouterOS v7", "resumen": "Llegar a un equipo de la LAN usando su IP pública.", "href": "herramientas/hairpin/" },
+        { "nombre": "Colas PCQ RouterOS v7", "resumen": "Reparte la bajada y la subida de una LAN a partir del ancho de la línea.", "href": "herramientas/pcq/" },
+        { "nombre": "Netwatch RouterOS v7", "resumen": "Vigila dos puertas y avisa cuando una cae.", "href": "herramientas/netwatch/" },
+        { "nombre": "Troncal SIP RouterOS v7", "resumen": "Ficha de la troncal y las reglas del perímetro, sin la clave.", "href": "herramientas/sip/" },
+        { "nombre": "Vecinos RouterOS v7", "resumen": "Pega un neighbor print y saca interfaz, dirección e identidad.", "href": "herramientas/vecinos/" },
+        { "nombre": "Router nuevo RouterOS v7", "resumen": "Identidad, hora, DNS y Winbox solo desde la red de administración.", "href": "herramientas/router/" },
+        { "nombre": "Revisión de servicios RouterOS v7", "resumen": "Marca Winbox, API, FTP o la web abiertos a cualquiera.", "href": "herramientas/servicios/" },
+        { "nombre": "Copia de seguridad RouterOS v7", "resumen": "Un script que manda el backup a un correo o a un FTP.", "href": "herramientas/copia/" },
+        { "nombre": "Diferencia de exports RouterOS v7", "resumen": "Marca lo que entra y lo que sale entre dos exports.", "href": "herramientas/diff/" },
+        { "nombre": "Limpiar export RouterOS v7", "resumen": "Quita contraseñas y claves privadas de un export antes de enviarlo.", "href": "herramientas/limpiar/" }
+      ]
+    },
+    {
+      "nombre": "Revisión",
+      "herramientas": [
+        { "nombre": "Ficha de cabeceras", "resumen": "Marca las cabeceras que faltan en una respuesta que pegas.", "href": "herramientas/cabeceras/" },
+        { "nombre": "Canary token", "resumen": "Una trampa para un sitio privado. Si alguien la abre, tu servidor lo anota.", "href": "herramientas/canary/" },
+        { "nombre": "JWT", "resumen": "Enseña la cabecera y el cuerpo. Avisa si no hay firma o si ya caducó.", "href": "herramientas/jwt/" },
+        { "nombre": "Certificado", "resumen": "Nombre y fechas de un PEM o de una salida de openssl.", "href": "herramientas/certificado/" },
+        { "nombre": "Petición HTTP", "resumen": "Separa método, ruta y cabeceras. No repite Authorization ni Cookie.", "href": "herramientas/peticion/" },
+        { "nombre": "Dos hashes", "resumen": "Dice si dos hexadecimales son el mismo. No busca la clave.", "href": "herramientas/hashes/" },
+        { "nombre": "security.txt", "resumen": "Mira si hay contacto y si la caducidad sigue vigente.", "href": "herramientas/securitytxt/" }
+      ]
+    },
+    {
+      "nombre": "Desarrollo",
+      "herramientas": [
+        { "nombre": "Chuleta de Docker", "resumen": "Imágenes, contenedores y redes, con los comandos de la hoja antigua ya corregidos.", "href": "herramientas/docker/" },
+        { "nombre": "Docker Compose", "resumen": "Imagen, puertos y un volumen, en un compose corto.", "href": "herramientas/compose/" },
+        { "nombre": "Landing corporativa", "resumen": "Página de empresa. Diseño, fuente, animación y los textos se eligen aquí y quedan en el HTML.", "href": "herramientas/landing/" },
+        { "nombre": "Expresión regular", "resumen": "Un patrón y un texto. Marca lo que casa.", "href": "herramientas/regex/" },
+        { "nombre": "JSON", "resumen": "Lo ordena si es válido y señala el primer fallo.", "href": "herramientas/json/" },
+        { "nombre": "Cron", "resumen": "Traduce cinco campos a una frase.", "href": "herramientas/cron/" },
+        { "nombre": "Contraste", "resumen": "Dice si dos colores llegan al contraste AA.", "href": "herramientas/contraste/" },
+        { "nombre": "Epoch", "resumen": "Pasa un unix o una fecha ISO a la hora de Madrid.", "href": "herramientas/epoch/" }
+      ]
+    }
+  ]
+}

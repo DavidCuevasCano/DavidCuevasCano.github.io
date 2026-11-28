@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PPPoE RouterOS v7</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>PPPoE RouterOS v7</h1>
+    <p class="que">Cliente de acceso o servidor con un secreto de ejemplo. La clave es un hueco. No lo aplica.</p>
+    <form id="formulario">
+      <label for="modo">Modo</label>
+      <select id="modo"><option value="cliente">Cliente</option><option value="servidor">Servidor</option></select>
+      <div class="fila">
+        <div>
+          <label for="usuario">Usuario</label>
+          <input id="usuario" value="sede">
+        </div>
+        <div>
+          <label for="interfaz">Interfaz</label>
+          <input id="interfaz" value="ether1">
+        </div>
+      </div>
+      <div class="fila">
+        <div>
+          <label for="local">IP local del servidor</label>
+          <input id="local" value="10.20.0.1">
+        </div>
+        <div>
+          <label for="desde">Pool desde</label>
+          <input id="desde" value="10.20.0.2">
+        </div>
+      </div>
+      <label for="hasta">Pool hasta</label>
+      <input id="hasta" value="10.20.0.254">
+      <button type="submit">Generar</button>
+    </form>
+    <div class="resultado"><pre id="aviso" class="aviso"></pre><pre id="salida"></pre></div>
+  </div>
+  <script src="pppoe.js"></script>
+  <script>
+    function pintar() {
+      const dato = esqueletoPppoe({
+        modo: document.getElementById("modo").value,
+        usuario: document.getElementById("usuario").value,
+        interfaz: document.getElementById("interfaz").value,
+        local: document.getElementById("local").value,
+        desde: document.getElementById("desde").value,
+        hasta: document.getElementById("hasta").value,
+      });
+      document.getElementById("aviso").textContent = dato.error || dato.aviso;
+      document.getElementById("salida").textContent = dato.texto || "";
+    }
+    document.getElementById("formulario").addEventListener("submit", (evento) => { evento.preventDefault(); pintar(); });
+    pintar();
+  </script>
+</body>
+</html>

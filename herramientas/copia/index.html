@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Copia de seguridad RouterOS v7</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>Copia de seguridad RouterOS v7</h1>
+    <p class="que">Un script y un scheduler. Manda el backup a un correo o a un FTP. La clave es un hueco. No lo aplica.</p>
+    <form id="formulario">
+      <div class="fila">
+        <div>
+          <label for="modo">Destino</label>
+          <select id="modo"><option value="correo">Correo</option><option value="ftp">FTP</option></select>
+        </div>
+        <div>
+          <label for="hora">Hora</label>
+          <input id="hora" value="03:00">
+        </div>
+      </div>
+      <label for="destino">Correo o servidor FTP</label>
+      <input id="destino" value="copias@ejemplo.test">
+      <button type="submit">Generar</button>
+    </form>
+    <div class="resultado"><pre id="aviso" class="aviso"></pre><pre id="salida"></pre></div>
+  </div>
+  <script src="copia.js"></script>
+  <script>
+    function pintar() {
+      const dato = esqueletoCopia({
+        modo: document.getElementById("modo").value,
+        hora: document.getElementById("hora").value,
+        destino: document.getElementById("destino").value,
+      });
+      document.getElementById("aviso").textContent = dato.error || dato.aviso;
+      document.getElementById("salida").textContent = dato.texto || "";
+    }
+    document.getElementById("formulario").addEventListener("submit", (evento) => { evento.preventDefault(); pintar(); });
+    pintar();
+  </script>
+</body>
+</html>

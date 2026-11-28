@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenVPN RouterOS v7</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>OpenVPN RouterOS v7</h1>
+    <p class="que">Servidor y cliente. El certificado tiene que existir ya. La clave es un hueco. No lo aplica.</p>
+    <form id="formulario">
+      <div class="fila">
+        <div>
+          <label for="servidor">IP del servidor</label>
+          <input id="servidor" value="203.0.113.10">
+        </div>
+        <div>
+          <label for="puerto">Puerto</label>
+          <input id="puerto" value="1194">
+        </div>
+      </div>
+      <label for="usuario">Usuario</label>
+      <input id="usuario" value="sede">
+      <div class="fila">
+        <div>
+          <label for="local">IP del túnel, servidor</label>
+          <input id="local" value="10.30.0.1">
+        </div>
+        <div>
+          <label for="remoto">IP del túnel, cliente</label>
+          <input id="remoto" value="10.30.0.2">
+        </div>
+      </div>
+      <button type="submit">Generar</button>
+    </form>
+    <div class="resultado"><pre id="aviso" class="aviso"></pre><pre id="servidor-out"></pre><pre id="cliente-out"></pre></div>
+  </div>
+  <script src="openvpn.js"></script>
+  <script>
+    function pintar() {
+      const dato = esqueletoOpenvpn({
+        servidor: document.getElementById("servidor").value,
+        puerto: document.getElementById("puerto").value,
+        usuario: document.getElementById("usuario").value,
+        local: document.getElementById("local").value,
+        remoto: document.getElementById("remoto").value,
+      });
+      document.getElementById("aviso").textContent = dato.error || dato.aviso;
+      document.getElementById("servidor-out").textContent = dato.servidor || "";
+      document.getElementById("cliente-out").textContent = dato.cliente || "";
+    }
+    document.getElementById("formulario").addEventListener("submit", (evento) => { evento.preventDefault(); pintar(); });
+    pintar();
+  </script>
+</body>
+</html>
