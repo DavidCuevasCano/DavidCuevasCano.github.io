@@ -1,11 +1,11 @@
 [
   {
-    "nombre": "Calculadora RouterOS",
+    "nombre": "Calculadora RouterOS v7",
     "resumen": "Máscara, rango, broadcast y el /32 de un enlace.",
     "href": "herramientas/calculadora/"
   },
   {
-    "nombre": "Lector de firewall",
+    "nombre": "Lector de firewall RouterOS v7",
     "resumen": "Traduce un export de MikroTik: qué entra, qué sale y qué regla lo corta.",
     "href": "herramientas/firewall/"
   },
@@ -15,33 +15,28 @@
     "href": "herramientas/cabeceras/"
   },
   {
-    "nombre": "Generador de túnel",
+    "nombre": "Generador de túnel RouterOS v7",
     "resumen": "Esqueleto IPIP, EoIP o L2TP de los dos extremos, para revisar antes de aplicarlo.",
     "href": "herramientas/tunel/"
   },
   {
-    "nombre": "Coste OSPF",
-    "resumen": "Pasa Mbps a coste de interfaz y escribe el esqueleto OSPF de RouterOS 7.",
+    "nombre": "OSPF RouterOS v7",
+    "resumen": "Instancia, área, costes y una plantilla por interfaz, para revisar antes de pegarlo.",
     "href": "herramientas/ospf/"
   },
   {
-    "nombre": "Pool DHCP",
-    "resumen": "Deja la puerta de enlace y el rango DHCP a partir de una LAN.",
+    "nombre": "Pool DHCP RouterOS v7",
+    "resumen": "Pool y red DHCP. Si hace falta, dos rutas por defecto con check-gateway.",
     "href": "herramientas/dhcp/"
   },
   {
-    "nombre": "Salida doble",
-    "resumen": "Dos rutas por defecto con distancia y check-gateway.",
-    "href": "herramientas/salida/"
-  },
-  {
-    "nombre": "Revisión de input",
+    "nombre": "Revisión de input RouterOS v7",
     "resumen": "Mira si la cadena input del export acepta lo establecido, tira los invalid y cierra el resto.",
     "href": "herramientas/input/"
   },
   {
-    "nombre": "Lector de logs",
-    "resumen": "Saca protocolo, origen y destino de un log de firewall de RouterOS.",
+    "nombre": "Lector de logs RouterOS v7",
+    "resumen": "Saca protocolo, origen y destino de un log de firewall de RouterOS v7.",
     "href": "herramientas/logs/"
   },
   {

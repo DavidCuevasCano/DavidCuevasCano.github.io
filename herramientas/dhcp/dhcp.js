@@ -42,3 +42,12 @@ function poolDhcp(texto, nombre) {
     ].join("\n"),
   };
 }
+
+function lanConSalida(texto, nombre, salida) {
+  const pool = poolDhcp(texto, nombre);
+  if (pool.error) return { error: pool.error, texto: "", aviso: "" };
+  if (!salida || !salida.activa) return { error: "", texto: pool.texto, aviso: "" };
+  const rutas = salidaDoble(salida);
+  if (rutas.error) return { error: rutas.error, texto: "", aviso: "" };
+  return { error: "", texto: `${pool.texto}\n${rutas.texto}`, aviso: rutas.aviso };
+}

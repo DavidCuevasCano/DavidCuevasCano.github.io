@@ -3,21 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Coste OSPF RouterOS</title>
+  <title>OSPF RouterOS v7</title>
   <link rel="preconnect" href="https://fonts.bunny.net">
   <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
   <link rel="stylesheet" href="../comun.css">
+  <style>
+    fieldset { margin: 0.85rem 0 0; padding: 0.15rem 0.8rem 0.85rem; border: 1px solid var(--line); border-radius: 10px; }
+    legend { padding: 0 0.35rem; color: var(--amber); font: 500 0.82rem/1.3 "IBM Plex Mono", ui-monospace, monospace; }
+    input[type="checkbox"] { width: auto; margin-right: 0.4rem; }
+    .marca { display: flex; align-items: center; margin-top: 0.75rem; color: var(--muted); font: 500 0.82rem/1.3 "IBM Plex Mono", ui-monospace, monospace; }
+  </style>
 </head>
 <body>
   <div class="wrap">
     <a class="vuelta" href="../../">← perfil.ts</a>
-    <h1>Coste OSPF</h1>
-    <p class="que">Pasa una velocidad a coste de interfaz y escribe el esqueleto de RouterOS 7. No lo aplica.</p>
+    <h1>OSPF RouterOS v7</h1>
+    <p class="que">Arma la instancia, el área y una plantilla por interfaz. El coste sale de una referencia en Mbps. No lo aplica.</p>
     <form id="formulario">
       <div class="fila">
         <div>
-          <label for="mbps">Velocidad del enlace, en Mbps</label>
-          <input id="mbps" value="1000">
+          <label for="referencia">Referencia, en Mbps</label>
+          <input id="referencia" value="10000">
         </div>
         <div>
           <label for="router-id">router-id</label>
@@ -26,15 +32,137 @@
       </div>
       <div class="fila">
         <div>
-          <label for="interfaz">Interfaz</label>
-          <input id="interfaz" value="ether1">
-        </div>
-        <div>
-          <label for="nombre">Nombre de la instancia</label>
+          <label for="nombre">Instancia</label>
           <input id="nombre" value="v2inst">
         </div>
+        <div>
+          <label for="origen">Ruta por defecto</label>
+          <select id="origen">
+            <option value="never">no anunciar</option>
+            <option value="if-installed">si este router la tiene</option>
+            <option value="always">siempre</option>
+          </select>
+        </div>
       </div>
-      <button type="submit">Calcular</button>
+      <div class="fila">
+        <div>
+          <label for="area">Área</label>
+          <input id="area" value="backbone">
+        </div>
+        <div>
+          <label for="area-id">area-id</label>
+          <input id="area-id" value="0.0.0.0">
+        </div>
+      </div>
+      <div class="fila">
+        <div>
+          <label for="tipo-area">Tipo de área</label>
+          <select id="tipo-area">
+            <option value="default">default</option>
+            <option value="stub">stub</option>
+            <option value="nssa">nssa</option>
+          </select>
+        </div>
+        <div>
+          <label for="coste-defecto">Coste por defecto, stub o nssa</label>
+          <input id="coste-defecto" value="" placeholder="vacío si no aplica">
+        </div>
+      </div>
+      <label class="marca"><input id="sin-sumarios" type="checkbox">sin sumarios, en stub o nssa</label>
+      <label class="marca"><input id="redis-static" type="checkbox">redistribuir estáticas</label>
+      <label class="marca"><input id="redis-connected" type="checkbox">redistribuir connected</label>
+
+      <fieldset>
+        <legend>Enlace 1</legend>
+        <div class="fila">
+          <div>
+            <label for="if1">Interfaz</label>
+            <input id="if1" value="ether1">
+          </div>
+          <div>
+            <label for="mb1">Mbps</label>
+            <input id="mb1" value="10000">
+          </div>
+        </div>
+        <div class="fila">
+          <div>
+            <label for="ti1">Tipo</label>
+            <select id="ti1">
+              <option value="ptp" selected>ptp</option>
+              <option value="broadcast">broadcast</option>
+              <option value="ptmp">ptmp</option>
+              <option value="nbma">nbma</option>
+            </select>
+          </div>
+          <div>
+            <label for="re1">Red que anuncia</label>
+            <input id="re1" value="10.255.1.0/30" placeholder="opcional">
+          </div>
+        </div>
+        <label class="marca"><input id="pa1" type="checkbox">pasiva</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Enlace 2</legend>
+        <div class="fila">
+          <div>
+            <label for="if2">Interfaz</label>
+            <input id="if2" value="ether2">
+          </div>
+          <div>
+            <label for="mb2">Mbps</label>
+            <input id="mb2" value="1000">
+          </div>
+        </div>
+        <div class="fila">
+          <div>
+            <label for="ti2">Tipo</label>
+            <select id="ti2">
+              <option value="ptp" selected>ptp</option>
+              <option value="broadcast">broadcast</option>
+              <option value="ptmp">ptmp</option>
+              <option value="nbma">nbma</option>
+            </select>
+          </div>
+          <div>
+            <label for="re2">Red que anuncia</label>
+            <input id="re2" value="10.255.2.0/30">
+          </div>
+        </div>
+        <label class="marca"><input id="pa2" type="checkbox">pasiva</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>LAN</legend>
+        <div class="fila">
+          <div>
+            <label for="if3">Interfaz</label>
+            <input id="if3" value="bridge">
+          </div>
+          <div>
+            <label for="mb3">Mbps</label>
+            <input id="mb3" value="1000">
+          </div>
+        </div>
+        <div class="fila">
+          <div>
+            <label for="ti3">Tipo</label>
+            <select id="ti3">
+              <option value="broadcast" selected>broadcast</option>
+              <option value="ptp">ptp</option>
+              <option value="ptmp">ptmp</option>
+              <option value="nbma">nbma</option>
+            </select>
+          </div>
+          <div>
+            <label for="re3">Red que anuncia</label>
+            <input id="re3" value="192.168.88.0/24">
+          </div>
+        </div>
+        <label class="marca"><input id="pa3" type="checkbox" checked>pasiva</label>
+      </fieldset>
+
+      <button type="submit">Generar</button>
     </form>
     <div class="resultado">
       <pre id="aviso" class="aviso"></pre>
@@ -43,12 +171,31 @@
   </div>
   <script src="ospf.js"></script>
   <script>
+    function leerInterfaces() {
+      return [1, 2, 3].map((n) => ({
+        nombre: document.getElementById("if" + n).value,
+        mbps: document.getElementById("mb" + n).value,
+        tipo: document.getElementById("ti" + n).value,
+        red: document.getElementById("re" + n).value,
+        pasiva: document.getElementById("pa" + n).checked,
+      })).filter((fila) => fila.nombre.trim());
+    }
     function pintar() {
+      const redistribuir = [];
+      if (document.getElementById("redis-static").checked) redistribuir.push("static");
+      if (document.getElementById("redis-connected").checked) redistribuir.push("connected");
       const dato = esqueletoOspf({
-        mbps: document.getElementById("mbps").value,
+        referencia: document.getElementById("referencia").value,
         routerId: document.getElementById("router-id").value,
-        interfaz: document.getElementById("interfaz").value,
         nombre: document.getElementById("nombre").value,
+        origenDefecto: document.getElementById("origen").value,
+        area: document.getElementById("area").value,
+        areaId: document.getElementById("area-id").value,
+        tipoArea: document.getElementById("tipo-area").value,
+        costeDefecto: document.getElementById("coste-defecto").value,
+        sinSumarios: document.getElementById("sin-sumarios").checked,
+        redistribuir,
+        interfaces: leerInterfaces(),
       });
       document.getElementById("aviso").textContent = dato.error || dato.aviso;
       document.getElementById("salida").textContent = dato.texto || "";

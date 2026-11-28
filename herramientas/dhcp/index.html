@@ -3,30 +3,80 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pool DHCP</title>
+  <title>Pool DHCP RouterOS v7</title>
   <link rel="preconnect" href="https://fonts.bunny.net">
   <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
   <link rel="stylesheet" href="../comun.css">
+  <style>
+    .sub { margin-top: 0.9rem; padding-top: 0.3rem; border-top: 1px solid var(--line); }
+  </style>
 </head>
 <body>
   <div class="wrap">
     <a class="vuelta" href="../../">← perfil.ts</a>
-    <h1>Pool DHCP</h1>
-    <p class="que">A partir de la LAN deja la puerta de enlace en la primera dirección útil y el pool con el resto.</p>
+    <h1>Pool DHCP RouterOS v7</h1>
+    <p class="que">A partir de la LAN deja la puerta de enlace en la primera dirección útil y el pool con el resto. Debajo, si hace falta, dos rutas por defecto.</p>
     <form id="formulario">
       <label for="red">LAN</label>
       <input id="red" value="192.168.88.1/24">
       <label for="nombre">Nombre del pool</label>
       <input id="nombre" value="lan">
+      <button type="button" class="secundario" id="activar-salida" aria-expanded="false" aria-controls="salida">Añadir salida doble</button>
+      <div class="sub" id="salida" hidden>
+        <p class="que">La de menor distancia sale. La otra espera, y check-gateway las vigila.</p>
+        <div class="fila">
+          <div>
+            <label for="principal">Puerta principal</label>
+            <input id="principal" value="192.168.1.1">
+          </div>
+          <div>
+            <label for="reserva">Puerta de reserva</label>
+            <input id="reserva" value="192.168.2.1">
+          </div>
+        </div>
+        <div class="fila">
+          <div>
+            <label for="d1">Distancia principal</label>
+            <input id="d1" value="1">
+          </div>
+          <div>
+            <label for="d2">Distancia de reserva</label>
+            <input id="d2" value="2">
+          </div>
+        </div>
+      </div>
       <button type="submit">Generar</button>
     </form>
-    <div class="resultado"><pre id="salida"></pre></div>
+    <div class="resultado">
+      <pre id="aviso" class="aviso"></pre>
+      <pre id="texto"></pre>
+    </div>
   </div>
+  <script src="../salida/salida.js"></script>
   <script src="dhcp.js"></script>
   <script>
+    const bloque = document.getElementById("salida");
+    const boton = document.getElementById("activar-salida");
+    boton.addEventListener("click", () => {
+      const abrir = bloque.hasAttribute("hidden");
+      bloque.toggleAttribute("hidden", !abrir);
+      boton.setAttribute("aria-expanded", abrir ? "true" : "false");
+      boton.textContent = abrir ? "Quitar salida doble" : "Añadir salida doble";
+    });
     function pintar() {
-      const dato = poolDhcp(document.getElementById("red").value, document.getElementById("nombre").value);
-      document.getElementById("salida").textContent = dato.error || dato.texto;
+      const dato = lanConSalida(
+        document.getElementById("red").value,
+        document.getElementById("nombre").value,
+        {
+          activa: !bloque.hasAttribute("hidden"),
+          principal: document.getElementById("principal").value,
+          reserva: document.getElementById("reserva").value,
+          distancia1: document.getElementById("d1").value,
+          distancia2: document.getElementById("d2").value,
+        }
+      );
+      document.getElementById("aviso").textContent = dato.error || dato.aviso || "";
+      document.getElementById("texto").textContent = dato.error ? "" : dato.texto;
     }
     document.getElementById("formulario").addEventListener("submit", (evento) => {
       evento.preventDefault();

@@ -85,13 +85,47 @@ assert.ok(l2tp.aviso.includes("IPsec"));
 const ospf = esqueletoOspf({ mbps: "1000", routerId: "10.255.0.1", interfaz: "ether1", nombre: "v2inst" });
 assert.strictEqual(costeOspf("100").coste, 1);
 assert.strictEqual(costeOspf("10").coste, 10);
+assert.strictEqual(costeOspf("1000", "10000").coste, 10);
 assert.ok(ospf.texto.includes("cost=1"));
 assert.ok(ospf.texto.includes("router-id=10.255.0.1"));
+const rico = esqueletoOspf({
+  referencia: "10000",
+  routerId: "10.255.0.1",
+  nombre: "v2inst",
+  area: "sede",
+  areaId: "0.0.0.10",
+  tipoArea: "stub",
+  sinSumarios: true,
+  costeDefecto: "10",
+  redistribuir: ["static"],
+  origenDefecto: "if-installed",
+  interfaces: [
+    { nombre: "ether1", mbps: "1000", tipo: "ptp", red: "10.255.1.0/30" },
+    { nombre: "bridge", mbps: "1000", tipo: "broadcast", pasiva: true, red: "192.168.88.0/24" },
+  ],
+});
+assert.strictEqual(rico.error, "");
+assert.ok(rico.texto.includes("area-id=0.0.0.0"));
+assert.ok(rico.texto.includes("type=stub default-cost=10 no-summaries=yes"));
+assert.ok(rico.texto.includes("networks=192.168.88.0/24"));
+assert.ok(rico.texto.includes("passive=yes"));
+assert.ok(rico.texto.includes("redistribute=static originate-default=if-installed"));
+assert.ok(esqueletoOspf({ routerId: "10.0.0.1", interfaz: "ether1", mbps: "100", tipoArea: "stub" }).error);
 
 const pool = poolDhcp("192.168.88.1/24", "lan");
 assert.ok(pool.texto.includes("ranges=192.168.88.2-192.168.88.254"));
 assert.ok(pool.texto.includes("gateway=192.168.88.1"));
 assert.ok(poolDhcp("10.0.0.1/32", "lan").error);
+const conSalida = lanConSalida("192.168.88.1/24", "lan", {
+  activa: true,
+  principal: "192.168.1.1",
+  reserva: "192.168.2.1",
+  distancia1: "1",
+  distancia2: "2",
+});
+assert.ok(conSalida.texto.includes("ranges=192.168.88.2-192.168.88.254"));
+assert.ok(conSalida.texto.includes("check-gateway=ping"));
+assert.ok(!lanConSalida("192.168.88.1/24", "lan", { activa: false }).texto.includes("dst-address"));
 
 const doble = salidaDoble({ principal: "192.168.1.1", reserva: "192.168.2.1", distancia1: "1", distancia2: "2" });
 assert.ok(doble.texto.includes("distance=1"));
