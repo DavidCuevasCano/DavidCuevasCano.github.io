@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diferencia de exports RouterOS v7</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+  <style>
+    textarea { min-height: 9rem; }
+    #salida div { font: 400 0.92rem/1.45 "IBM Plex Mono", ui-monospace, monospace; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>Diferencia de exports RouterOS v7</h1>
+    <p class="que">Pega dos exports y marca lo que sale en el segundo y lo que ya no está. No se conecta a ningún equipo.</p>
+    <form id="formulario">
+      <label for="antes">Export de antes</label>
+      <textarea id="antes" spellcheck="false">/ip firewall filter
+add action=accept chain=input connection-state=established,related
+add action=drop chain=input</textarea>
+      <label for="despues">Export de ahora</label>
+      <textarea id="despues" spellcheck="false">/ip firewall filter
+add action=accept chain=input connection-state=established,related
+add action=drop chain=input connection-state=invalid
+add action=drop chain=input</textarea>
+      <button type="submit">Comparar</button>
+    </form>
+    <div class="resultado">
+      <pre id="aviso" class="aviso"></pre>
+      <div id="salida"></div>
+    </div>
+  </div>
+  <script src="diff.js"></script>
+  <script>
+    function pintar() {
+      const dato = diffExport(document.getElementById("antes").value, document.getElementById("despues").value);
+      const salida = document.getElementById("salida");
+      document.getElementById("aviso").textContent = dato.error || dato.aviso;
+      salida.replaceChildren();
+      if (dato.error) return;
+      for (const fila of dato.filas) {
+        const linea = document.createElement("div");
+        const marca = fila.tipo === "entra" ? "+ " : fila.tipo === "sale" ? "− " : "";
+        linea.className = fila.tipo === "entra" ? "ok" : fila.tipo === "sale" ? "falta" : "aviso";
+        linea.textContent = marca + fila.texto;
+        salida.append(linea);
+      }
+    }
+    document.getElementById("formulario").addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      pintar();
+    });
+    pintar();
+  </script>
+</body>
+</html>

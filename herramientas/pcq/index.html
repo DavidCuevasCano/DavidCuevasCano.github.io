@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Colas PCQ RouterOS v7</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>Colas PCQ RouterOS v7</h1>
+    <p class="que">Reparte la bajada y la subida de una LAN. Si dejas el tope por cliente vacío, el total se reparte entre quien esté pasando tráfico.</p>
+    <form id="formulario">
+      <div class="fila">
+        <div>
+          <label for="red">LAN</label>
+          <input id="red" value="192.168.88.0/24">
+        </div>
+        <div>
+          <label for="nombre">Nombre</label>
+          <input id="nombre" value="lan">
+        </div>
+      </div>
+      <div class="fila">
+        <div>
+          <label for="bajada">Bajada de la línea, Mbps</label>
+          <input id="bajada" value="300">
+        </div>
+        <div>
+          <label for="subida">Subida de la línea, Mbps</label>
+          <input id="subida" value="100">
+        </div>
+      </div>
+      <div class="fila">
+        <div>
+          <label for="tope-bajada">Tope por cliente, bajada</label>
+          <input id="tope-bajada" value="" placeholder="vacío para repartir">
+        </div>
+        <div>
+          <label for="tope-subida">Tope por cliente, subida</label>
+          <input id="tope-subida" value="" placeholder="vacío para repartir">
+        </div>
+      </div>
+      <button type="submit">Generar</button>
+    </form>
+    <div class="resultado">
+      <pre id="aviso" class="aviso"></pre>
+      <pre id="salida"></pre>
+    </div>
+  </div>
+  <script src="pcq.js"></script>
+  <script>
+    function pintar() {
+      const dato = esqueletoPcq({
+        red: document.getElementById("red").value,
+        nombre: document.getElementById("nombre").value,
+        bajada: document.getElementById("bajada").value,
+        subida: document.getElementById("subida").value,
+        topeBajada: document.getElementById("tope-bajada").value,
+        topeSubida: document.getElementById("tope-subida").value,
+      });
+      document.getElementById("aviso").textContent = dato.error || dato.aviso;
+      document.getElementById("salida").textContent = dato.texto || "";
+    }
+    document.getElementById("formulario").addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      pintar();
+    });
+    pintar();
+  </script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IPsec L2TP RouterOS v7</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>IPsec L2TP RouterOS v7</h1>
+    <p class="que">Envuelve el L2TP de las dos sedes. Sin IPsec no llega a negociar. No lo aplica.</p>
+    <form id="formulario">
+      <div class="fila">
+        <div>
+          <label for="nombre-a">Nombre del cliente</label>
+          <input id="nombre-a" value="sede-a">
+        </div>
+        <div>
+          <label for="nombre-b">Nombre del servidor</label>
+          <input id="nombre-b" value="sede-b">
+        </div>
+      </div>
+      <div class="fila">
+        <div>
+          <label for="ext-a">IP pública del cliente</label>
+          <input id="ext-a" value="203.0.113.10">
+        </div>
+        <div>
+          <label for="ext-b">IP pública del servidor</label>
+          <input id="ext-b" value="203.0.113.20">
+        </div>
+      </div>
+      <div class="fila">
+        <div>
+          <label for="int-a">IP del túnel, cliente</label>
+          <input id="int-a" value="10.255.1.1">
+        </div>
+        <div>
+          <label for="int-b">IP del túnel, servidor</label>
+          <input id="int-b" value="10.255.1.2">
+        </div>
+      </div>
+      <label for="usuario">Usuario PPP</label>
+      <input id="usuario" value="enlace">
+      <button type="submit">Generar</button>
+    </form>
+    <div class="resultado">
+      <pre id="aviso" class="aviso"></pre>
+      <pre id="lado-a"></pre>
+      <pre id="lado-b"></pre>
+    </div>
+  </div>
+  <script src="ipsec.js"></script>
+  <script>
+    function pintar() {
+      const dato = esqueletoIpsec({
+        nombreA: document.getElementById("nombre-a").value,
+        nombreB: document.getElementById("nombre-b").value,
+        aExt: document.getElementById("ext-a").value,
+        bExt: document.getElementById("ext-b").value,
+        aInt: document.getElementById("int-a").value,
+        bInt: document.getElementById("int-b").value,
+        usuario: document.getElementById("usuario").value,
+      });
+      document.getElementById("aviso").textContent = dato.error || dato.aviso;
+      document.getElementById("lado-a").textContent = dato.ladoA || "";
+      document.getElementById("lado-b").textContent = dato.ladoB || "";
+    }
+    document.getElementById("formulario").addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      pintar();
+    });
+    pintar();
+  </script>
+</body>
+</html>

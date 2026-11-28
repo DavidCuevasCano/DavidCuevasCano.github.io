@@ -40,6 +40,36 @@
     "href": "herramientas/logs/"
   },
   {
+    "nombre": "VLAN RouterOS v7",
+    "resumen": "Trunk y puertos de acceso en un bridge con vlan-filtering.",
+    "href": "herramientas/vlan/"
+  },
+  {
+    "nombre": "Policy routing RouterOS v7",
+    "resumen": "Marca un origen y lo saca por otra puerta, sin tocar la ruta de main.",
+    "href": "herramientas/policy/"
+  },
+  {
+    "nombre": "dst-nat RouterOS v7",
+    "resumen": "Publica un puerto y escribe la regla de forward que le corresponde.",
+    "href": "herramientas/dstnat/"
+  },
+  {
+    "nombre": "IPsec L2TP RouterOS v7",
+    "resumen": "Envuelve el L2TP de las dos sedes y deja de aceptar el túnel en claro.",
+    "href": "herramientas/ipsec/"
+  },
+  {
+    "nombre": "Colas PCQ RouterOS v7",
+    "resumen": "Reparte la bajada y la subida de una LAN a partir del ancho de la línea.",
+    "href": "herramientas/pcq/"
+  },
+  {
+    "nombre": "Diferencia de exports RouterOS v7",
+    "resumen": "Marca lo que entra y lo que sale entre dos exports.",
+    "href": "herramientas/diff/"
+  },
+  {
     "nombre": "Landing corporativa",
     "resumen": "Arma una página de empresa con los colores y los datos que escriba quien la vaya a usar.",
     "href": "herramientas/landing/"

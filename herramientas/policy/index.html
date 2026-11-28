@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Policy routing RouterOS v7</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>Policy routing RouterOS v7</h1>
+    <p class="que">Marca un origen y lo saca por otra puerta, en su propia tabla. La ruta de main sigue donde estaba.</p>
+    <form id="formulario">
+      <label for="origen">Origen</label>
+      <input id="origen" value="192.168.88.0/24">
+      <div class="fila">
+        <div>
+          <label for="puerta">Puerta de esa salida</label>
+          <input id="puerta" value="192.168.1.1">
+        </div>
+        <div>
+          <label for="tabla">Tabla</label>
+          <input id="tabla" value="via-fibra">
+        </div>
+      </div>
+      <button type="submit">Generar</button>
+    </form>
+    <div class="resultado">
+      <pre id="aviso" class="aviso"></pre>
+      <pre id="salida"></pre>
+    </div>
+  </div>
+  <script src="policy.js"></script>
+  <script>
+    function pintar() {
+      const dato = esqueletoPolicy({
+        origen: document.getElementById("origen").value,
+        puerta: document.getElementById("puerta").value,
+        tabla: document.getElementById("tabla").value,
+      });
+      document.getElementById("aviso").textContent = dato.error || dato.aviso;
+      document.getElementById("salida").textContent = dato.texto || "";
+    }
+    document.getElementById("formulario").addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      pintar();
+    });
+    pintar();
+  </script>
+</body>
+</html>

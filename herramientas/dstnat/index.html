@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>dst-nat RouterOS v7</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>dst-nat RouterOS v7</h1>
+    <p class="que">Abre un puerto hacia un equipo de dentro y escribe la regla de forward que le corresponde. No lo aplica.</p>
+    <form id="formulario">
+      <div class="fila">
+        <div>
+          <label for="protocolo">Protocolo</label>
+          <select id="protocolo">
+            <option value="tcp">tcp</option>
+            <option value="udp">udp</option>
+          </select>
+        </div>
+        <div>
+          <label for="puerto">Puerto público</label>
+          <input id="puerto" value="443">
+        </div>
+      </div>
+      <div class="fila">
+        <div>
+          <label for="destino">Equipo interno</label>
+          <input id="destino" value="192.168.88.10">
+        </div>
+        <div>
+          <label for="puerto-interno">Puerto interno</label>
+          <input id="puerto-interno" value="443">
+        </div>
+      </div>
+      <div class="fila">
+        <div>
+          <label for="tipo-entrada">La entrada es</label>
+          <select id="tipo-entrada">
+            <option value="lista">una lista</option>
+            <option value="interfaz">una interfaz</option>
+          </select>
+        </div>
+        <div>
+          <label for="entrada">Nombre</label>
+          <input id="entrada" value="WAN">
+        </div>
+      </div>
+      <button type="submit">Generar</button>
+    </form>
+    <div class="resultado">
+      <pre id="aviso" class="aviso"></pre>
+      <pre id="salida"></pre>
+    </div>
+  </div>
+  <script src="dstnat.js"></script>
+  <script>
+    function pintar() {
+      const dato = esqueletoDstnat({
+        protocolo: document.getElementById("protocolo").value,
+        puerto: document.getElementById("puerto").value,
+        destino: document.getElementById("destino").value,
+        puertoInterno: document.getElementById("puerto-interno").value,
+        tipoEntrada: document.getElementById("tipo-entrada").value,
+        entrada: document.getElementById("entrada").value,
+      });
+      document.getElementById("aviso").textContent = dato.error || dato.aviso;
+      document.getElementById("salida").textContent = dato.texto || "";
+    }
+    document.getElementById("formulario").addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      pintar();
+    });
+    pintar();
+  </script>
+</body>
+</html>

@@ -17,6 +17,12 @@ cargar("salida/salida.js");
 cargar("input/revisar-input.js");
 cargar("logs/logs.js");
 cargar("landing/landing.js");
+cargar("vlan/vlan.js");
+cargar("policy/policy.js");
+cargar("dstnat/dstnat.js");
+cargar("ipsec/ipsec.js");
+cargar("pcq/pcq.js");
+cargar("diff/diff.js");
 
 const red = describirRed("192.168.88.1/24");
 assert.strictEqual(red.red, "192.168.88.0");
@@ -167,5 +173,63 @@ assert.ok(pagina.html.includes('class="sello"'));
 assert.ok(pagina.html.includes(">01<"));
 assert.ok(generarLanding({ nombre: "", fondo: "#000000", tinta: "#ffffff", acento: "#ff0000" }).error);
 assert.ok(generarLanding({ nombre: "A", fondo: "rojo", tinta: "#ffffff", acento: "#ff0000" }).error);
+
+const vlan = esqueletoVlan({
+  bridge: "bridge",
+  trunk: "ether1",
+  enRouter: true,
+  accesos: [
+    { interfaz: "ether2", vlan: "10" },
+    { interfaz: "ether3", vlan: "10" },
+  ],
+});
+assert.strictEqual(vlan.error, "");
+assert.ok(vlan.texto.includes("frame-types=admit-only-vlan-tagged"));
+assert.ok(vlan.texto.includes("untagged=ether2,ether3 vlan-ids=10"));
+assert.ok(vlan.texto.includes("name=vlan10 vlan-id=10"));
+assert.ok(!esqueletoVlan({ bridge: "bridge", trunk: "ether1", enRouter: false, accesos: [{ interfaz: "ether2", vlan: "10" }] }).texto.includes("/interface vlan"));
+assert.ok(esqueletoVlan({ bridge: "bridge", trunk: "ether1", accesos: [{ interfaz: "ether1", vlan: "10" }] }).error);
+
+const policy = esqueletoPolicy({ origen: "192.168.88.50/24", puerta: "192.168.1.1", tabla: "via-fibra" });
+assert.ok(policy.texto.includes("src-address=192.168.88.0/24"));
+assert.ok(policy.texto.includes("add name=via-fibra fib=yes"));
+assert.ok(policy.texto.includes("routing-table=via-fibra"));
+assert.ok(esqueletoPolicy({ origen: "192.168.88.0/24", puerta: "192.168.1.1", tabla: "main" }).error);
+
+const nat = esqueletoDstnat({ protocolo: "tcp", puerto: "443", destino: "192.168.88.10", puertoInterno: "8443", entrada: "WAN" });
+assert.ok(nat.texto.includes("dst-port=443"));
+assert.ok(nat.texto.includes("to-ports=8443"));
+assert.ok(nat.texto.includes("connection-nat-state=dstnat"));
+assert.ok(nat.texto.includes("dst-port=8443"));
+assert.ok(esqueletoDstnat({ protocolo: "tcp", puerto: "0", destino: "192.168.88.10", entrada: "WAN" }).error);
+
+const ipsec = esqueletoIpsec({
+  aExt: "203.0.113.10",
+  bExt: "203.0.113.20",
+  aInt: "10.255.1.1",
+  bInt: "10.255.1.2",
+  usuario: "enlace",
+});
+assert.ok(ipsec.ladoA.includes("use-ipsec=required"));
+assert.ok(ipsec.ladoB.includes('ipsec-secret="CAMBIA-ESTA-CLAVE"'));
+assert.ok(ipsec.ladoB.includes("dst-port=500,4500,1701"));
+assert.ok(ipsec.ladoB.includes("protocol=ipsec-esp"));
+
+const pcq = esqueletoPcq({ red: "192.168.88.20/24", bajada: "300", subida: "100", nombre: "lan" });
+assert.ok(pcq.texto.includes("target=192.168.88.0/24"));
+assert.ok(pcq.texto.includes("max-limit=100M/300M"));
+assert.ok(pcq.texto.includes("pcq-classifier=src-address pcq-rate=0"));
+const tope = esqueletoPcq({ red: "10.0.0.0/24", bajada: "100", subida: "20", topeBajada: "10", topeSubida: "2", nombre: "oficina" });
+assert.ok(tope.texto.includes("pcq-rate=10M"));
+assert.ok(esqueletoPcq({ red: "10.0.0.0/24", bajada: "100", subida: "20", topeBajada: "10", nombre: "oficina" }).error);
+
+const diferencia = diffExport(
+  "/ip firewall filter\nadd action=accept chain=input\nadd action=drop chain=input\n",
+  "/ip firewall filter\r\nadd action=accept chain=input protocol=tcp\n\nadd action=drop chain=input\n"
+);
+assert.ok(diferencia.filas.some((fila) => fila.tipo === "seccion" && fila.texto === "/ip firewall filter"));
+assert.ok(diferencia.filas.some((fila) => fila.tipo === "sale" && fila.texto === "add action=accept chain=input"));
+assert.ok(diferencia.filas.some((fila) => fila.tipo === "entra" && fila.texto.includes("protocol=tcp")));
+assert.strictEqual(diffExport("/ip address\nadd address=10.0.0.1/32\n", "/ip address\nadd address=10.0.0.1/32\n").aviso, "No hay diferencias.");
 
 console.log("ok");
