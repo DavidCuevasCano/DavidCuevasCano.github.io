@@ -272,6 +272,48 @@ assert.ok(generarLanding({
   acento: "#e2a23b",
   animacion: "velo",
 }).html.includes('class="velo"'));
+const poster = generarLanding({
+  nombre: "Casa",
+  fondo: "#102033",
+  tinta: "#f6f1e7",
+  acento: "#e2a23b",
+  diseno: "poster",
+  animacion: "latido",
+  servicios: [{ titulo: "Voz", linea: "Extensiones" }],
+});
+assert.ok(poster.html.includes('class="poster anim-latido"'));
+assert.ok(poster.html.includes("@keyframes latido"));
+assert.ok(poster.html.includes(">01<"));
+assert.ok(generarLanding({
+  nombre: "Casa",
+  fondo: "#102033",
+  tinta: "#f6f1e7",
+  acento: "#e2a23b",
+  diseno: "riel",
+  animacion: "giro",
+}).html.includes('class="riel anim-giro"'));
+assert.ok(generarLanding({
+  nombre: "Casa",
+  fondo: "#102033",
+  tinta: "#f6f1e7",
+  acento: "#e2a23b",
+  diseno: "pasos",
+  animacion: "puntos",
+}).html.includes('class="puntos"'));
+assert.ok(generarLanding({
+  nombre: "Casa",
+  fondo: "#102033",
+  tinta: "#f6f1e7",
+  acento: "#e2a23b",
+  animacion: "subrayado",
+}).html.includes("@keyframes subrayado"));
+assert.ok(generarLanding({
+  nombre: "Casa",
+  fondo: "#102033",
+  tinta: "#f6f1e7",
+  acento: "#e2a23b",
+  animacion: "estática",
+}).html.includes("anim-quieta"));
 assert.ok(generarLanding({ nombre: "Casa", fondo: "#102033", tinta: "#f6f1e7", acento: "#e2a23b", frase: "x".repeat(181) }).error);
 assert.ok(generarLanding({ nombre: "", fondo: "#000000", tinta: "#ffffff", acento: "#ff0000" }).error);
 assert.ok(generarLanding({ nombre: "A", fondo: "rojo", tinta: "#ffffff", acento: "#ff0000" }).error);

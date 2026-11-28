@@ -116,6 +116,9 @@
         <label><input type="radio" name="diseno" value="vitrina"><b>Vitrina</b><span>Mosaico. El titular a un lado y las cifras al otro.</span></label>
         <label><input type="radio" name="diseno" value="estudio"><b>Estudio</b><span>Columna estrecha y centrada.</span></label>
         <label><input type="radio" name="diseno" value="fajas"><b>Fajas</b><span>Bandas a todo el ancho. Una va en el color de acento.</span></label>
+        <label><input type="radio" name="diseno" value="poster"><b>Póster</b><span>Un marco de color y el contenido dentro, como un cartel impreso.</span></label>
+        <label><input type="radio" name="diseno" value="riel"><b>Riel</b><span>El nombre se queda a la izquierda. El resto pasa a la derecha.</span></label>
+        <label><input type="radio" name="diseno" value="pasos"><b>Pasos</b><span>Los servicios bajan en una línea vertical.</span></label>
       </fieldset>
       <fieldset class="disenos">
         <legend>Fuente</legend>
@@ -134,6 +137,10 @@
         <label><input type="radio" name="animacion" value="corte"><b>Corte</b><span>El texto se descubre de izquierda a derecha.</span></label>
         <label><input type="radio" name="animacion" value="marca"><b>Marca</b><span>El nombre pasa en una cinta por abajo.</span></label>
         <label><input type="radio" name="animacion" value="velo"><b>Velo</b><span>Una luz cruza la página.</span></label>
+        <label><input type="radio" name="animacion" value="latido"><b>Latido</b><span>El titular, las cifras y el botón crecen y encogen.</span></label>
+        <label><input type="radio" name="animacion" value="giro"><b>Giro</b><span>El titular y las tarjetas se balancean.</span></label>
+        <label><input type="radio" name="animacion" value="subrayado"><b>Subrayado</b><span>Una línea recorre el titular.</span></label>
+        <label><input type="radio" name="animacion" value="puntos"><b>Puntos</b><span>Una trama de puntos se desplaza por detrás.</span></label>
         <label><input type="radio" name="animacion" value="estática"><b>Quieta</b><span>Sin movimiento.</span></label>
       </fieldset>
       <label for="boton">Texto del botón</label>
@@ -148,7 +155,7 @@
     </form>
     <div class="resultado"><iframe id="vista" title="Vista previa de la landing"></iframe></div>
   </div>
-  <script src="landing.js?v=5"></script>
+  <script src="landing.js?v=6"></script>
   <script>
     let ultimo = "";
     function leer() {

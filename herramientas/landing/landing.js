@@ -29,7 +29,7 @@ const FUENTES_LANDING = {
 };
 
 function capaAlta(anim) {
-  const piezas = [".marco", ".lienzo", ".cabecera", ".portada", ".fila", ".banda", ".columna", ".techo", ".faja", ".cierre"];
+  const piezas = [".marco", ".lienzo", ".cabecera", ".portada", ".fila", ".banda", ".columna", ".techo", ".faja", ".cierre", ".poster", ".riel", ".via"];
   return piezas.map((pieza) => `body.anim-${anim} ${pieza}`).join(",\n    ") + " { position: relative; z-index: 1; }";
 }
 
@@ -146,6 +146,50 @@ function cssAnimacion(anim) {
       animation: cinta 22s linear infinite;
     }`;
   }
+  if (anim === "latido") {
+    return `@keyframes latido {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+    body.anim-latido h1,
+    body.anim-latido .boton,
+    body.anim-latido .cifra b { animation: latido 2.2s ease-in-out infinite; display: inline-block; }
+    body.anim-latido .cifra:nth-child(2) b { animation-delay: .25s; }
+    body.anim-latido .cifra:nth-child(3) b { animation-delay: .5s; }`;
+  }
+  if (anim === "giro") {
+    return `@keyframes giro {
+      from { transform: rotate(-2deg); }
+      to { transform: rotate(2deg); }
+    }
+    body.anim-giro h1,
+    body.anim-giro article { animation: giro 5.5s ease-in-out infinite alternate; }
+    body.anim-giro article:nth-child(2) { animation-duration: 7s; }
+    body.anim-giro article:nth-child(3) { animation-duration: 4.4s; }`;
+  }
+  if (anim === "subrayado") {
+    return `@keyframes subrayado {
+      0%, 100% { transform: scaleX(0); }
+      45%, 55% { transform: scaleX(1); }
+    }
+    body.anim-subrayado h1 { position: relative; }
+    body.anim-subrayado h1::after {
+      content: "";
+      position: absolute; left: 0; bottom: .06em; width: 100%; height: .07em;
+      background: var(--acento); transform-origin: left center;
+      animation: subrayado 3.4s ease-in-out infinite;
+    }`;
+  }
+  if (anim === "puntos") {
+    return `@keyframes puntos { to { background-position: 36px 36px; } }
+    .puntos {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .55;
+      background-image: radial-gradient(circle, var(--acento) 1.6px, transparent 1.8px);
+      background-size: 26px 26px;
+      animation: puntos 9s linear infinite;
+    }
+    ${capaAlta("puntos")}`;
+  }
   if (anim === "velo") {
     return `@keyframes velo {
       from { transform: translateX(-130%) rotate(14deg); }
@@ -175,6 +219,7 @@ function capaAnimacion(anim, nombre) {
   if (anim === "deriva") return `<div class="aura" aria-hidden="true"><i></i><i></i><i></i></div>`;
   if (anim === "rejilla") return `<div class="malla" aria-hidden="true"></div>`;
   if (anim === "velo") return `<div class="velo" aria-hidden="true"></div>`;
+  if (anim === "puntos") return `<div class="puntos" aria-hidden="true"></div>`;
   if (anim === "marca") {
     const trozo = `${nombre} · `;
     const cinta = trozo.repeat(8);
@@ -485,6 +530,103 @@ ${p.tarjetas ? `<section class="faja">${p.tarjetas}</section>` : ""}
   return documentoLanding("fajas", css, cuerpo, p);
 }
 
+function htmlPoster(p) {
+  const css = `${baseCss(p)}
+    body { background: var(--acento); }
+    .poster { min-height: 100vh; padding: 1rem; }
+    .hoja {
+      min-height: calc(100vh - 2rem); background: var(--fondo); color: var(--tinta);
+      padding: 7vh 6vw; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem;
+    }
+    h1 { margin: 0; font-size: clamp(3.8rem, 11vw, 8.2rem); line-height: .82; letter-spacing: -.05em; }
+    .frase { font-size: clamp(1.2rem, 2vw, 1.7rem); max-width: 16em; }
+    .pie { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .8rem; }
+    article span { display: block; color: var(--acento); font-size: 1.5rem; }
+    article h3 { margin: .2rem 0 0; font-size: 1.2rem; }
+    .boton { display: inline-block; margin-top: 1rem; padding: .85rem 1.15rem; border-radius: 999px; background: var(--acento); color: var(--sobre); text-decoration: none; font-weight: 800; }`;
+  const cuerpo = `<div class="poster"><div class="hoja">
+  <header>
+    ${p.oficio}
+    <h1>${p.nombre}</h1>
+    ${p.frase ? `<p class="frase">${p.frase}</p>` : ""}
+    ${p.texto ? `<p class="nota">${p.texto}</p>` : ""}
+    ${p.texto2}
+    ${p.cifras}
+    <p><a class="boton" href="${p.destino}">${p.boton}</a></p>
+  </header>
+  ${p.tarjetas ? `<section class="pie">${p.tarjetas}</section>` : ""}
+  <footer id="contacto">${p.contacto}</footer>
+</div></div>`;
+  return documentoLanding("poster", css, cuerpo, p);
+}
+
+function htmlRiel(p) {
+  const css = `${baseCss(p)}
+    body { background: var(--fondo); }
+    .riel { display: grid; grid-template-columns: minmax(15rem, 30vw) 1fr; min-height: 100vh; }
+    .carril {
+      position: sticky; top: 0; height: 100vh; box-sizing: border-box;
+      background: var(--acento); color: var(--sobre);
+      padding: 5vh 1.4rem; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .carril .oficio { color: var(--sobre); }
+    .carril h1 { margin: 0; font-size: clamp(2.4rem, 4vw, 4.2rem); line-height: .88; letter-spacing: -.04em; }
+    .cuerpo { padding: 7vh 6vw 4rem; }
+    .cuerpo article { padding: 1rem 0; border-bottom: 1px solid color-mix(in srgb, var(--tinta) 22%, transparent); }
+    .cuerpo article span { color: var(--acento); font-size: 1.4rem; margin-right: .6rem; }
+    .cuerpo article h3 { display: inline; margin: 0; }
+    .boton { display: inline-block; padding: .8rem 1.1rem; border-radius: 999px; background: var(--fondo); color: var(--tinta); text-decoration: none; font-weight: 800; }
+    @media (max-width: 800px) {
+      .riel { grid-template-columns: 1fr; }
+      .carril { position: relative; height: auto; }
+    }`;
+  const cuerpo = `<div class="riel">
+  <aside class="carril">
+    <div>
+      ${p.oficio}
+      <h1>${p.nombre}</h1>
+      ${p.frase ? `<p>${p.frase}</p>` : ""}
+    </div>
+    <div>
+      <p><a class="boton" href="${p.destino}">${p.boton}</a></p>
+      <div id="contacto">${p.contacto}</div>
+    </div>
+  </aside>
+  <main class="cuerpo">
+    ${p.texto ? `<p class="nota">${p.texto}</p>` : ""}
+    ${p.texto2}
+    ${p.cifras}
+    ${p.tarjetas || ""}
+  </main>
+</div>`;
+  return documentoLanding("riel", css, cuerpo, p);
+}
+
+function htmlPasos(p) {
+  const css = `${baseCss(p)}
+    body { background: var(--fondo); }
+    .via { width: min(820px, calc(100% - 10vw)); margin: 0 auto; padding: 8vh 0 4rem; }
+    h1 { margin: 0; font-size: clamp(3.4rem, 9vw, 6.6rem); line-height: .86; letter-spacing: -.05em; }
+    .linea { margin-top: 2rem; margin-left: .4rem; border-left: 2px solid var(--acento); padding-left: 1.3rem; }
+    .linea article { padding: 0 0 1.5rem; }
+    .linea article span { display: block; color: var(--acento); font-size: 1.35rem; }
+    .linea article h3 { margin: .15rem 0 0; }
+    .boton { display: inline-block; margin-top: 1rem; padding: .85rem 1.15rem; border-radius: 999px; background: var(--acento); color: var(--sobre); text-decoration: none; font-weight: 800; }
+    #contacto { margin-top: 2rem; }`;
+  const cuerpo = `<main class="via">
+  ${p.oficio}
+  <h1>${p.nombre}</h1>
+  ${p.frase ? `<p class="frase">${p.frase}</p>` : ""}
+  ${p.texto ? `<p class="nota">${p.texto}</p>` : ""}
+  ${p.texto2}
+  ${p.cifras}
+  <p><a class="boton" href="${p.destino}">${p.boton}</a></p>
+  ${p.tarjetas ? `<section class="linea">${p.tarjetas}</section>` : ""}
+  <div id="contacto">${p.contacto}</div>
+</main>`;
+  return documentoLanding("pasos", css, cuerpo, p);
+}
+
 function textoLanding(valor, tope, aviso) {
   const limpio = String(valor || "").trim();
   if (limpio.length > tope) return { error: aviso };
@@ -537,10 +679,11 @@ function generarLanding(datos) {
   const botonTexto = String(datos.boton || "").trim() || "Contactar";
   if (botonTexto.length > 24) return { error: "El botón pasa de 24 caracteres.", html: "" };
   const destino = email ? `mailto:${encodeURIComponent(email)}` : telefono ? `tel:${telefono.replace(/[^\d+]/g, "")}` : "#contacto";
-  const disenos = ["marea", "cartel", "revista", "vitrina", "estudio", "fajas"];
+  const disenos = ["marea", "cartel", "revista", "vitrina", "estudio", "fajas", "poster", "riel", "pasos"];
   const diseno = disenos.includes(datos.diseno) ? datos.diseno : "marea";
-  const animaciones = ["quieta", "entrada", "brillo", "deriva", "rejilla", "flotar", "corte", "marca", "velo"];
-  const anim = animaciones.includes(datos.animacion) ? datos.animacion : "deriva";
+  const animaciones = ["quieta", "entrada", "brillo", "deriva", "rejilla", "flotar", "corte", "marca", "velo", "latido", "giro", "subrayado", "puntos"];
+  const pedida = datos.animacion === "estática" || datos.animacion === "estatica" ? "quieta" : datos.animacion;
+  const anim = animaciones.includes(pedida) ? pedida : "deriva";
   const fuente = FUENTES_LANDING[datos.fuente] || FUENTES_LANDING.editorial;
   const tarjetas = servicios
     .map(
@@ -582,7 +725,17 @@ function generarLanding(datos) {
     anim,
     fuente,
   };
-  const plantillas = { marea: htmlMarea, cartel: htmlCartel, revista: htmlRevista, vitrina: htmlVitrina, estudio: htmlEstudio, fajas: htmlFajas };
+  const plantillas = {
+    marea: htmlMarea,
+    cartel: htmlCartel,
+    revista: htmlRevista,
+    vitrina: htmlVitrina,
+    estudio: htmlEstudio,
+    fajas: htmlFajas,
+    poster: htmlPoster,
+    riel: htmlRiel,
+    pasos: htmlPasos,
+  };
   const html = plantillas[diseno](pieza);
   return { error: "", html, diseno, animacion: anim, fuente: FUENTES_LANDING[datos.fuente] ? datos.fuente : "editorial" };
 }
