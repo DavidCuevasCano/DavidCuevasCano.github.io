@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bonding RouterOS v7</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>Bonding RouterOS v7</h1>
+    <p class="que">Dos o más bocas en un 802.3ad. Para revisar antes de pegarlo.</p>
+    <form id="formulario">
+      <label for="nombre">Nombre</label>
+      <input id="nombre" value="bond-lan">
+      <label for="caras">Interfaces</label>
+      <input id="caras" value="ether1, ether2">
+      <button type="submit">Generar</button>
+    </form>
+    <div class="resultado"><pre id="aviso" class="aviso"></pre><pre id="salida"></pre></div>
+  </div>
+  <script src="bonding.js"></script>
+  <script>
+    function pintar() {
+      const dato = esqueletoBonding({
+        nombre: document.getElementById("nombre").value,
+        caras: document.getElementById("caras").value,
+      });
+      document.getElementById("aviso").textContent = dato.error || dato.aviso;
+      document.getElementById("salida").textContent = dato.texto || "";
+    }
+    document.getElementById("formulario").addEventListener("submit", (evento) => { evento.preventDefault(); pintar(); });
+    pintar();
+  </script>
+</body>
+</html>

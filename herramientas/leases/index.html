@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leases DHCP RouterOS v7</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>Leases DHCP RouterOS v7</h1>
+    <p class="que">Pega un lease print. Saca IP, MAC, nombre y si está bound.</p>
+    <form id="formulario">
+      <label for="texto">Print</label>
+      <textarea id="texto" spellcheck="false">0 address=192.168.88.10 mac-address=AA:BB:CC:DD:EE:FF host-name="central" status=bound
+1 address=192.168.88.20 mac-address=11:22:33:44:55:66 status=waiting</textarea>
+      <button type="submit">Leer</button>
+    </form>
+    <div class="resultado"><pre id="aviso" class="aviso"></pre><pre id="salida"></pre></div>
+  </div>
+  <script src="leases.js"></script>
+  <script>
+    function pintar() {
+      const dato = leerLeases(document.getElementById("texto").value);
+      document.getElementById("aviso").textContent = dato.error || dato.aviso;
+      document.getElementById("salida").textContent = dato.texto || "";
+    }
+    document.getElementById("formulario").addEventListener("submit", (evento) => { evento.preventDefault(); pintar(); });
+    pintar();
+  </script>
+</body>
+</html>

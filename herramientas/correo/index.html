@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cabeceras de correo</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>Cabeceras de correo</h1>
+    <p class="que">Pega Authentication-Results. Marca si SPF, DKIM o DMARC salen en fail.</p>
+    <form id="formulario">
+      <label for="texto">Cabeceras</label>
+      <textarea id="texto" spellcheck="false">Authentication-Results: ejemplo.test;
+ spf=fail smtp.mailfrom=aviso@ejemplo.test;
+ dkim=pass header.d=ejemplo.test</textarea>
+      <button type="submit">Leer</button>
+    </form>
+    <div class="resultado"><pre id="aviso" class="aviso"></pre><pre id="salida"></pre></div>
+  </div>
+  <script src="correo.js"></script>
+  <script>
+    function pintar() {
+      const dato = leerCorreo(document.getElementById("texto").value);
+      document.getElementById("aviso").textContent = dato.error || dato.aviso;
+      document.getElementById("salida").textContent = dato.texto || "";
+    }
+    document.getElementById("formulario").addEventListener("submit", (evento) => { evento.preventDefault(); pintar(); });
+    pintar();
+  </script>
+</body>
+</html>

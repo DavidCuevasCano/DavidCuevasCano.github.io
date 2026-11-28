@@ -49,6 +49,24 @@ cargar("regex/regex.js");
 cargar("json/json.js");
 cargar("cron/cron.js");
 cargar("epoch/epoch.js");
+cargar("helper/helper.js");
+cargar("rutas/rutas.js");
+cargar("leases/leases.js");
+cargar("usuarios/usuarios.js");
+cargar("bonding/bonding.js");
+cargar("dns/dns.js");
+cargar("partir/partir.js");
+cargar("cookie/cookie.js");
+cargar("spf/spf.js");
+cargar("url/url.js");
+cargar("correo/correo.js");
+cargar("chmod/chmod.js");
+cargar("dockerfile/dockerfile.js");
+cargar("nginx/nginx.js");
+cargar("csv/csv.js");
+cargar("bases/bases.js");
+cargar("ipv6/ipv6.js");
+cargar("env/env.js");
 
 const red = describirRed("192.168.88.1/24");
 assert.strictEqual(red.red, "192.168.88.0");
@@ -645,6 +663,106 @@ assert.strictEqual(epoch.segundos, 0);
 assert.ok(epoch.texto.includes("1970"));
 assert.ok(epoch.texto.includes("1:00"));
 assert.strictEqual(convertirEpoch("2026-11-28T23:00:00Z").segundos, Math.floor(Date.parse("2026-11-28T23:00:00Z") / 1000));
+
+const helperActivo = revisarHelpers("/ip firewall service-port\nset sip disabled=no ports=5060\n");
+assert.strictEqual(helperActivo.filas[0].estado, "falta");
+assert.ok(helperActivo.aviso.includes("reescribe"));
+assert.strictEqual(revisarHelpers("1 X sip 5060").filas[0].estado, "ok");
+assert.ok(revisarHelpers("set ftp disabled=yes").error);
+
+const rutas = leerRutas("add dst-address=0.0.0.0/0 gateway=192.168.1.1 distance=1\nadd dst-address=0.0.0.0/0 gateway=192.168.2.1 distance=2 check-gateway=ping\n");
+assert.strictEqual(rutas.filas[0].estado, "falta");
+assert.strictEqual(rutas.filas[1].check, "ping");
+assert.ok(rutas.aviso.includes("2 rutas"));
+assert.ok(leerRutas("add dst-address=192.168.88.0/24 gateway=bridge").error);
+
+const leases = leerLeases('address=192.168.88.10 mac-address=AA:BB:CC:DD:EE:FF host-name="central" status=bound');
+assert.strictEqual(leases.filas[0].nombre, "central");
+assert.strictEqual(leases.filas[0].estado, "bound");
+assert.ok(leerLeases("hola").error);
+
+const usuarios = revisarUsuarios("add name=admin group=full password=secreto\nadd name=api group=read\nadd name=noc group=read\n");
+assert.ok(usuarios.filas.some((fila) => fila.nombre === "admin" && fila.texto.includes("grupo full")));
+assert.ok(usuarios.filas.some((fila) => fila.nombre === "api" && fila.texto.includes("API")));
+assert.ok(usuarios.filas.some((fila) => fila.nombre === "noc" && fila.estado === "ok"));
+assert.ok(!usuarios.texto.includes("secreto"));
+
+const bonding = esqueletoBonding({ nombre: "bond-lan", caras: "ether1, ether2" });
+assert.ok(bonding.texto.includes("mode=802.3ad"));
+assert.ok(bonding.texto.includes("slaves=ether1,ether2"));
+assert.ok(esqueletoBonding({ nombre: "bond-lan", caras: "ether1" }).error);
+
+assert.ok(esqueletoDns("pbx.lan 192.168.88.10").texto.includes("add name=pbx.lan address=192.168.88.10"));
+assert.ok(esqueletoDns("mal").error);
+
+const trozos = partirRed({ red: "192.168.1.8/24", destino: "26" });
+assert.strictEqual(trozos.filas.length, 4);
+assert.strictEqual(trozos.filas[0].red, "192.168.1.0/26");
+assert.strictEqual(trozos.filas[0].broadcast, "192.168.1.63");
+assert.strictEqual(trozos.filas[3].red, "192.168.1.192/26");
+assert.ok(partirRed({ red: "192.168.1.0/24", destino: "24" }).error);
+
+const cookie = revisarCookies("Set-Cookie: sesion=secreto; Secure\nSet-Cookie: tema=claro; Secure; HttpOnly; SameSite=Lax\n");
+assert.ok(cookie.filas[0].texto.includes("HttpOnly"));
+assert.strictEqual(cookie.filas[1].estado, "ok");
+assert.ok(!cookie.texto.includes("secreto"));
+assert.ok(revisarCookies("Set-Cookie: sesion=x; SameSite=None").texto.includes("Secure"));
+
+const spf = revisarSpfDmarc("v=spf1 ip4:203.0.113.0/24 include:_spf.ejemplo.test -all\nv=DMARC1; p=none; rua=mailto:informes@ejemplo.test\n");
+assert.ok(spf.filas.some((fila) => fila.tipo === "SPF" && fila.estado === "ok" && fila.texto.includes("203.0.113.0/24")));
+assert.ok(spf.filas.some((fila) => fila.tipo === "DMARC" && fila.texto.includes("p=none")));
+assert.ok(revisarSpfDmarc("v=spf1 +all").filas[0].texto.includes("+all"));
+assert.ok(revisarSpfDmarc("hola").error);
+
+const { domainToUnicode } = require("url");
+const urlPuny = leerUrl("https://xn--n3h.net/ruta?q=1");
+assert.ok(urlPuny.aviso.includes("punycode"));
+assert.ok(urlPuny.texto.includes(domainToUnicode("xn--n3h")));
+assert.ok(urlPuny.texto.includes("q = 1"));
+const urlClave = leerUrl("https://user:secreto@ejemplo.test/a?b=1");
+assert.ok(urlClave.aviso.includes("clave"));
+assert.ok(!urlClave.texto.includes("secreto"));
+assert.ok(!urlClave.texto.includes("user"));
+
+const correo = leerCorreo("Authentication-Results: ejemplo.test;\n spf=fail smtp.mailfrom=aviso@ejemplo.test;\n dkim=pass header.d=ejemplo.test\n");
+assert.ok(correo.filas.some((fila) => fila.nombre === "spf" && fila.estado === "falta"));
+assert.ok(correo.filas.some((fila) => fila.nombre === "dkim" && fila.texto === "pass"));
+assert.ok(leerCorreo("From: a@b.c").error);
+
+assert.strictEqual(explicarChmod("750").texto, "rwxr-x---");
+assert.strictEqual(explicarChmod("rwxr-x---").texto, "750");
+assert.strictEqual(explicarChmod("4750").texto, "rwsr-x---");
+assert.ok(explicarChmod("abc").error);
+
+const dockerfile = esqueletoDockerfile({ imagen: "nginx:alpine", puerto: "80", orden: "nginx -g daemon off;" });
+assert.ok(dockerfile.texto.startsWith("FROM nginx:alpine"));
+assert.ok(dockerfile.texto.includes("EXPOSE 80"));
+assert.ok(esqueletoDockerfile({ imagen: "mala imagen", puerto: "80", orden: "" }).error);
+
+assert.ok(esqueletoNginx({ servidor: "ejemplo.test", raiz: "/var/www/ejemplo", puerto: "80" }).texto.includes("server_name ejemplo.test;"));
+assert.ok(esqueletoNginx({ servidor: "ejemplo.test", raiz: "var/www", puerto: "80" }).error);
+
+const csv = csvAJson('nombre,equipo\ncentral,192.168.88.1\n"sala, norte",192.168.88.2\n');
+assert.ok(csv.texto.includes('"sala, norte"'));
+assert.ok(csv.texto.includes("192.168.88.1"));
+assert.ok(csvAJson("").error);
+
+assert.strictEqual(convertirBase("ff").dec, "255");
+assert.strictEqual(convertirBase("255").hex, "ff");
+assert.strictEqual(convertirBase("0x10").dec, "16");
+assert.ok(convertirBase("zz").error);
+
+const ipv6 = describirIpv6("2001:db8::1/64");
+assert.strictEqual(ipv6.red, "2001:db8::/64");
+assert.strictEqual(ipv6.ultima, "2001:db8::ffff:ffff:ffff:ffff");
+assert.ok(describirIpv6("2001:db8::192.168.0.1").error);
+assert.ok(describirIpv6("::1").texto.includes("::1"));
+
+const env = ocultarEnv("# local\nTOKEN=cambia-esto\nNOMBRE=web\nVACIA=\n");
+assert.strictEqual(env.ocultos, 2);
+assert.ok(env.texto.includes("TOKEN=OCULTO"));
+assert.ok(env.texto.includes("# local"));
+assert.ok(!env.texto.includes("cambia-esto"));
 
 const catalogo = JSON.parse(fs.readFileSync(path.join(__dirname, "catalogo.json"), "utf8"));
 assert.deepStrictEqual(catalogo.secciones.map((seccion) => seccion.nombre), ["MikroTik", "Revisión", "Desarrollo"]);

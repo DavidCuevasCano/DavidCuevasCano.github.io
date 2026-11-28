@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DNS estático RouterOS v7</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>DNS estático RouterOS v7</h1>
+    <p class="que">Un nombre y una IP por línea. Sale el /ip dns static, para revisar antes de pegarlo.</p>
+    <form id="formulario">
+      <label for="texto">Nombres</label>
+      <textarea id="texto" spellcheck="false">router.lan 192.168.88.1
+pbx.lan 192.168.88.10</textarea>
+      <button type="submit">Generar</button>
+    </form>
+    <div class="resultado"><pre id="aviso" class="aviso"></pre><pre id="salida"></pre></div>
+  </div>
+  <script src="dns.js"></script>
+  <script>
+    function pintar() {
+      const dato = esqueletoDns(document.getElementById("texto").value);
+      document.getElementById("aviso").textContent = dato.error || dato.aviso;
+      document.getElementById("salida").textContent = dato.texto || "";
+    }
+    document.getElementById("formulario").addEventListener("submit", (evento) => { evento.preventDefault(); pintar(); });
+    pintar();
+  </script>
+</body>
+</html>

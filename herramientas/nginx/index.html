@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sitio nginx</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>Sitio nginx</h1>
+    <p class="que">Servidor, raíz y puerto de un sitio estático. Para revisar. No recarga nginx.</p>
+    <form id="formulario">
+      <label for="servidor">Servidor</label>
+      <input id="servidor" value="ejemplo.test">
+      <div class="fila">
+        <div>
+          <label for="raiz">Raíz</label>
+          <input id="raiz" value="/var/www/ejemplo">
+        </div>
+        <div>
+          <label for="puerto">Puerto</label>
+          <input id="puerto" value="80">
+        </div>
+      </div>
+      <button type="submit">Generar</button>
+    </form>
+    <div class="resultado"><pre id="aviso" class="aviso"></pre><pre id="salida"></pre></div>
+  </div>
+  <script src="nginx.js"></script>
+  <script>
+    function pintar() {
+      const dato = esqueletoNginx({
+        servidor: document.getElementById("servidor").value,
+        raiz: document.getElementById("raiz").value,
+        puerto: document.getElementById("puerto").value,
+      });
+      document.getElementById("aviso").textContent = dato.error || dato.aviso;
+      document.getElementById("salida").textContent = dato.texto || "";
+    }
+    document.getElementById("formulario").addEventListener("submit", (evento) => { evento.preventDefault(); pintar(); });
+    pintar();
+  </script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Partir una red</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>Partir una red</h1>
+    <p class="que">Un prefijo más largo. Cada trozo sale con su red, su máscara y su broadcast.</p>
+    <form id="formulario">
+      <div class="fila">
+        <div>
+          <label for="red">Red</label>
+          <input id="red" value="192.168.1.0/24">
+        </div>
+        <div>
+          <label for="destino">Prefijo nuevo</label>
+          <input id="destino" value="26">
+        </div>
+      </div>
+      <button type="submit">Partir</button>
+    </form>
+    <div class="resultado"><pre id="aviso" class="aviso"></pre><pre id="salida"></pre></div>
+  </div>
+  <script src="partir.js"></script>
+  <script>
+    function pintar() {
+      const dato = partirRed({
+        red: document.getElementById("red").value,
+        destino: document.getElementById("destino").value,
+      });
+      document.getElementById("aviso").textContent = dato.error || dato.aviso;
+      document.getElementById("salida").textContent = dato.texto || "";
+    }
+    document.getElementById("formulario").addEventListener("submit", (evento) => { evento.preventDefault(); pintar(); });
+    pintar();
+  </script>
+</body>
+</html>

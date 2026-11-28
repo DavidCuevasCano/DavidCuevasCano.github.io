@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Set-Cookie</title>
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500" rel="stylesheet">
+  <link rel="stylesheet" href="../comun.css">
+</head>
+<body>
+  <div class="wrap">
+    <a class="vuelta" href="../../">← perfil.ts</a>
+    <h1>Set-Cookie</h1>
+    <p class="que">Marca si faltan Secure, HttpOnly o SameSite. El valor no se repite.</p>
+    <form id="formulario">
+      <label for="texto">Cabeceras</label>
+      <textarea id="texto" spellcheck="false">Set-Cookie: sesion=cambia-esto; Secure
+Set-Cookie: tema=claro; Secure; HttpOnly; SameSite=Lax</textarea>
+      <button type="submit">Revisar</button>
+    </form>
+    <div class="resultado"><pre id="aviso" class="aviso"></pre><pre id="salida"></pre></div>
+  </div>
+  <script src="cookie.js"></script>
+  <script>
+    function pintar() {
+      const dato = revisarCookies(document.getElementById("texto").value);
+      document.getElementById("aviso").textContent = dato.error || dato.aviso;
+      document.getElementById("salida").textContent = dato.texto || "";
+    }
+    document.getElementById("formulario").addEventListener("submit", (evento) => { evento.preventDefault(); pintar(); });
+    pintar();
+  </script>
+</body>
+</html>
