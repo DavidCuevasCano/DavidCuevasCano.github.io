@@ -44,6 +44,13 @@
     }
     .servicio .check { margin: 0; }
     .puerto { width: 4.6rem; padding: 0.22rem 0.45rem; }
+    .piezas { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.35rem; }
+    .piezas .check {
+      margin: 0;
+      padding: 0.35rem 0.65rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+    }
   </style>
 </head>
 <body>
@@ -51,11 +58,10 @@
     <a class="vuelta" href="../">← herramientas/</a>
     <a class="vuelta" href="../guia/">guía</a>
     <h1>Macroconfigurador RouterOS v7</h1>
-    <p class="que">Marcas lo que quieres en el mismo router. Al pulsar Mostrar sale el texto y, si algo se pisa o va a fallar, el fallo va encima. No lo aplica.</p>
+    <p class="que">Lo básico queda a la vista. Lo demás se marca y aparece para configurarlo. Al pulsar Mostrar sale el texto, con Safe Mode al principio, y si algo va a fallar el fallo va encima. No lo aplica.</p>
     <form id="formulario">
       <fieldset>
         <legend>Base</legend>
-        <label class="check"><input id="base" type="checkbox" checked> Identidad, hora, DNS y servicios cerrados</label>
         <div class="fila">
           <div><label for="nombre">Nombre</label><input id="nombre" value="Oficina"></div>
           <div><label for="red">LAN</label><input id="red" value="192.168.88.0/24"></div>
@@ -121,140 +127,197 @@
         <label class="check"><input id="fasttrack" type="checkbox"> Fasttrack del tráfico establecido</label>
       </fieldset>
       <fieldset>
-        <legend>Publicar un puerto</legend>
-        <label class="check"><input id="dstnat" type="checkbox"> dst-nat</label>
-        <label class="check"><input id="hairpin" type="checkbox"> Hairpin, para llegar desde la LAN a la IP pública</label>
-        <div class="opciones">
-          <label><input type="radio" name="protocolo" value="tcp" checked> tcp</label>
-          <label><input type="radio" name="protocolo" value="udp"> udp</label>
-        </div>
-        <label for="puerto">Puerto público</label><input id="puerto" value="443">
-        <div class="fila">
-          <div><label for="puertoInterno">Puerto interno</label><input id="puertoInterno" value="443"></div>
-          <div><label for="interna">IP interna</label><input id="interna" value="192.168.88.10"></div>
-        </div>
-        <div class="fila">
-          <div><label for="publica">IP pública</label><input id="publica" value="203.0.113.10"></div>
-          <div><label for="entrada">Entrada</label><input id="entrada" value="ether1"></div>
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend>Piezas sueltas</legend>
-        <label class="check"><input id="policy" type="checkbox"> Policy routing</label>
-        <div class="fila">
-          <div><label for="origenPolicy">Origen</label><input id="origenPolicy" value="192.168.89.0/24"></div>
-          <div><label for="puertaPolicy">Puerta</label><input id="puertaPolicy" value="198.51.100.1"></div>
-        </div>
-        <label for="tablaPolicy">Tabla</label><input id="tablaPolicy" value="invitados">
-        <label class="check"><input id="vlan" type="checkbox"> VLAN</label>
-        <div class="fila">
-          <div><label for="bridge">Bridge</label><input id="bridge" value="bridge"></div>
-          <div><label for="trunk">Trunk</label><input id="trunk" value="sfp1"></div>
-        </div>
-        <div class="fila">
-          <div><label for="acceso">Acceso</label><input id="acceso" value="ether5"></div>
-          <div><label for="vlanId">VLAN</label><input id="vlanId" value="20"></div>
-        </div>
-        <label class="check"><input id="bonding" type="checkbox"> Bonding</label>
-        <div class="fila">
-          <div><label for="bondNombre">Nombre</label><input id="bondNombre" value="bond-lan"></div>
-          <div><label for="bondCaras">Bocas</label><input id="bondCaras" value="ether3, ether4"></div>
-        </div>
-        <label class="check"><input id="vrrp" type="checkbox"> VRRP</label>
-        <div class="fila">
-          <div><label for="vrrpInterfaz">Interfaz</label><input id="vrrpInterfaz" value="bridge"></div>
-          <div><label for="vrid">VRID</label><input id="vrid" value="10"></div>
-        </div>
-        <label for="virtual">IP virtual</label><input id="virtual" value="192.168.88.1/24">
-        <div class="fila">
-          <div><label for="ipA">IP A</label><input id="ipA" value="192.168.88.2"></div>
-          <div><label for="ipB">IP B</label><input id="ipB" value="192.168.88.3"></div>
-        </div>
-        <div class="fila">
-          <div><label for="prioridadA">Prioridad A</label><input id="prioridadA" value="150"></div>
-          <div><label for="prioridadB">Prioridad B</label><input id="prioridadB" value="100"></div>
-        </div>
-        <label class="check"><input id="pcq" type="checkbox"> Colas PCQ</label>
-        <div class="fila">
-          <div><label for="bajada">Bajada Mbps</label><input id="bajada" value="300"></div>
-          <div><label for="subida">Subida Mbps</label><input id="subida" value="100"></div>
-        </div>
-        <label class="check"><input id="netwatch" type="checkbox"> Netwatch de dos puertas</label>
-        <div class="fila">
-          <div><label for="vigilaA">Puerta A</label><input id="vigilaA" value="203.0.113.1"></div>
-          <div><label for="vigilaB">Puerta B</label><input id="vigilaB" value="198.51.100.1"></div>
-        </div>
-        <label class="check"><input id="ospf" type="checkbox"> OSPF</label>
-        <div class="fila">
-          <div><label for="routerId">Router-id</label><input id="routerId" value="10.255.0.1"></div>
-          <div><label for="ospfInterfaz">Interfaz</label><input id="ospfInterfaz" value="ether5"></div>
+        <legend>Añadir</legend>
+        <div class="piezas">
+          <label class="check"><input id="dstnat" type="checkbox"> Publicar un puerto</label>
+          <label class="check"><input id="policy" type="checkbox"> Policy routing</label>
+          <label class="check"><input id="vlan" type="checkbox"> VLAN</label>
+          <label class="check"><input id="bonding" type="checkbox"> Bonding</label>
+          <label class="check"><input id="vrrp" type="checkbox"> VRRP</label>
+          <label class="check"><input id="pcq" type="checkbox"> Colas PCQ</label>
+          <label class="check"><input id="netwatch" type="checkbox"> Netwatch</label>
+          <label class="check"><input id="ospf" type="checkbox"> OSPF</label>
+          <label class="check"><input id="quiereVpn" type="checkbox"> VPN</label>
+          <label class="check"><input id="sip" type="checkbox"> Troncal SIP</label>
+          <label class="check"><input id="dns" type="checkbox"> DNS estático</label>
+          <label class="check"><input id="listas" type="checkbox"> Address-list</label>
+          <label class="check"><input id="copia" type="checkbox"> Copia diaria</label>
         </div>
       </fieldset>
-      <fieldset>
-        <legend>VPN</legend>
-        <div class="opciones">
-          <label><input type="radio" name="vpn" value="ninguna" checked> Ninguna</label>
-          <label><input type="radio" name="vpn" value="wireguard"> WireGuard</label>
-          <label><input type="radio" name="vpn" value="openvpn"> OpenVPN</label>
-          <label><input type="radio" name="vpn" value="l2tp"> L2TP con IPsec</label>
-        </div>
-        <div data-vpn="wireguard">
+      <div data-pieza="publicar" hidden>
+        <fieldset>
+          <legend>Publicar un puerto</legend>
+          <label class="check"><input id="hairpin" type="checkbox"> Hairpin, para llegar desde la LAN a la IP pública</label>
+          <div class="opciones">
+            <label><input type="radio" name="protocolo" value="tcp" checked> tcp</label>
+            <label><input type="radio" name="protocolo" value="udp"> udp</label>
+          </div>
+          <label for="puerto">Puerto público</label><input id="puerto" value="443">
           <div class="fila">
-            <div><label for="tunA">Túnel A</label><input id="tunA" value="10.255.0.1/30"></div>
-            <div><label for="tunB">Túnel B</label><input id="tunB" value="10.255.0.2/30"></div>
+            <div><label for="puertoInterno">Puerto interno</label><input id="puertoInterno" value="443"></div>
+            <div><label for="interna">IP interna</label><input id="interna" value="192.168.88.10"></div>
           </div>
           <div class="fila">
-            <div><label for="lanB">LAN remota</label><input id="lanB" value="192.168.10.0/24"></div>
-            <div><label for="publicaA">Pública de A</label><input id="publicaA" value="203.0.113.10"></div>
+            <div><label for="publica">IP pública</label><input id="publica" value="203.0.113.10"></div>
+            <div><label for="entrada">Entrada</label><input id="entrada" value="ether1"></div>
           </div>
-        </div>
-        <div data-vpn="openvpn">
-          <label for="ovpnUsuario">Usuario</label><input id="ovpnUsuario" value="sede">
+        </fieldset>
+      </div>
+      <div data-pieza="policy" hidden>
+        <fieldset>
+          <legend>Policy routing</legend>
           <div class="fila">
-            <div><label for="ovpnServidor">Servidor</label><input id="ovpnServidor" value="203.0.113.10"></div>
-            <div><label for="ovpnLocal">IP local</label><input id="ovpnLocal" value="10.30.0.1"></div>
+            <div><label for="origenPolicy">Origen</label><input id="origenPolicy" value="192.168.89.0/24"></div>
+            <div><label for="puertaPolicy">Puerta</label><input id="puertaPolicy" value="198.51.100.1"></div>
           </div>
-          <label for="ovpnRemoto">IP remota</label><input id="ovpnRemoto" value="10.30.0.2">
-        </div>
-        <div data-vpn="l2tp">
+          <label for="tablaPolicy">Tabla</label><input id="tablaPolicy" value="invitados">
+        </fieldset>
+      </div>
+      <div data-pieza="vlan" hidden>
+        <fieldset>
+          <legend>VLAN</legend>
           <div class="fila">
-            <div><label for="aExt">Pública A</label><input id="aExt" value="203.0.113.10"></div>
-            <div><label for="bExt">Pública B</label><input id="bExt" value="198.51.100.10"></div>
+            <div><label for="bridge">Bridge</label><input id="bridge" value="bridge"></div>
+            <div><label for="trunk">Trunk</label><input id="trunk" value="sfp1"></div>
           </div>
           <div class="fila">
-            <div><label for="aInt">Interna A</label><input id="aInt" value="10.20.0.1"></div>
-            <div><label for="bInt">Interna B</label><input id="bInt" value="10.20.0.2"></div>
+            <div><label for="acceso">Acceso</label><input id="acceso" value="ether5"></div>
+            <div><label for="vlanId">VLAN</label><input id="vlanId" value="20"></div>
           </div>
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend>Voz, nombres y copia</legend>
-        <label class="check"><input id="sip" type="checkbox"> Troncal SIP</label>
-        <label class="check"><input id="helperActivo" type="checkbox"> Dejar el helper SIP activo</label>
-        <div class="fila">
-          <div><label for="host">Host SIP</label><input id="host" value="203.0.113.50"></div>
-          <div><label for="usuarioSip">Usuario</label><input id="usuarioSip" value="ext"></div>
-        </div>
-        <label for="codecs">Códecs</label><input id="codecs" value="alaw,g722">
-        <label class="check"><input id="dns" type="checkbox"> DNS estático</label>
-        <label for="dnsTexto">Nombres</label>
-        <textarea id="dnsTexto" spellcheck="false">pbx.lan 192.168.88.10</textarea>
-        <label class="check"><input id="listas" type="checkbox"> Address-list</label>
-        <label for="listasTexto">Direcciones</label>
-        <textarea id="listasTexto" spellcheck="false">192.168.88.10
+        </fieldset>
+      </div>
+      <div data-pieza="bonding" hidden>
+        <fieldset>
+          <legend>Bonding</legend>
+          <div class="fila">
+            <div><label for="bondNombre">Nombre</label><input id="bondNombre" value="bond-lan"></div>
+            <div><label for="bondCaras">Bocas</label><input id="bondCaras" value="ether3, ether4"></div>
+          </div>
+        </fieldset>
+      </div>
+      <div data-pieza="vrrp" hidden>
+        <fieldset>
+          <legend>VRRP</legend>
+          <div class="fila">
+            <div><label for="vrrpInterfaz">Interfaz</label><input id="vrrpInterfaz" value="bridge"></div>
+            <div><label for="vrid">VRID</label><input id="vrid" value="10"></div>
+          </div>
+          <label for="virtual">IP virtual</label><input id="virtual" value="192.168.88.1/24">
+          <div class="fila">
+            <div><label for="ipA">IP A</label><input id="ipA" value="192.168.88.2"></div>
+            <div><label for="ipB">IP B</label><input id="ipB" value="192.168.88.3"></div>
+          </div>
+          <div class="fila">
+            <div><label for="prioridadA">Prioridad A</label><input id="prioridadA" value="150"></div>
+            <div><label for="prioridadB">Prioridad B</label><input id="prioridadB" value="100"></div>
+          </div>
+        </fieldset>
+      </div>
+      <div data-pieza="pcq" hidden>
+        <fieldset>
+          <legend>Colas PCQ</legend>
+          <div class="fila">
+            <div><label for="bajada">Bajada Mbps</label><input id="bajada" value="300"></div>
+            <div><label for="subida">Subida Mbps</label><input id="subida" value="100"></div>
+          </div>
+        </fieldset>
+      </div>
+      <div data-pieza="netwatch" hidden>
+        <fieldset>
+          <legend>Netwatch</legend>
+          <div class="fila">
+            <div><label for="vigilaA">Puerta A</label><input id="vigilaA" value="203.0.113.1"></div>
+            <div><label for="vigilaB">Puerta B</label><input id="vigilaB" value="198.51.100.1"></div>
+          </div>
+        </fieldset>
+      </div>
+      <div data-pieza="ospf" hidden>
+        <fieldset>
+          <legend>OSPF</legend>
+          <div class="fila">
+            <div><label for="routerId">Router-id</label><input id="routerId" value="10.255.0.1"></div>
+            <div><label for="ospfInterfaz">Interfaz</label><input id="ospfInterfaz" value="ether5"></div>
+          </div>
+        </fieldset>
+      </div>
+      <div data-pieza="vpn" hidden>
+        <fieldset>
+          <legend>VPN</legend>
+          <div class="opciones">
+            <label><input type="radio" name="vpn" value="wireguard" checked> WireGuard</label>
+            <label><input type="radio" name="vpn" value="openvpn"> OpenVPN</label>
+            <label><input type="radio" name="vpn" value="l2tp"> L2TP con IPsec</label>
+          </div>
+          <div data-vpn="wireguard">
+            <div class="fila">
+              <div><label for="tunA">Túnel A</label><input id="tunA" value="10.255.0.1/30"></div>
+              <div><label for="tunB">Túnel B</label><input id="tunB" value="10.255.0.2/30"></div>
+            </div>
+            <div class="fila">
+              <div><label for="lanB">LAN remota</label><input id="lanB" value="192.168.10.0/24"></div>
+              <div><label for="publicaA">Pública de A</label><input id="publicaA" value="203.0.113.10"></div>
+            </div>
+          </div>
+          <div data-vpn="openvpn">
+            <label for="ovpnUsuario">Usuario</label><input id="ovpnUsuario" value="sede">
+            <div class="fila">
+              <div><label for="ovpnServidor">Servidor</label><input id="ovpnServidor" value="203.0.113.10"></div>
+              <div><label for="ovpnLocal">IP local</label><input id="ovpnLocal" value="10.30.0.1"></div>
+            </div>
+            <label for="ovpnRemoto">IP remota</label><input id="ovpnRemoto" value="10.30.0.2">
+          </div>
+          <div data-vpn="l2tp">
+            <div class="fila">
+              <div><label for="aExt">Pública A</label><input id="aExt" value="203.0.113.10"></div>
+              <div><label for="bExt">Pública B</label><input id="bExt" value="198.51.100.10"></div>
+            </div>
+            <div class="fila">
+              <div><label for="aInt">Interna A</label><input id="aInt" value="10.20.0.1"></div>
+              <div><label for="bInt">Interna B</label><input id="bInt" value="10.20.0.2"></div>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+      <div data-pieza="sip" hidden>
+        <fieldset>
+          <legend>Troncal SIP</legend>
+          <label class="check"><input id="helperActivo" type="checkbox"> Dejar el helper SIP activo</label>
+          <div class="fila">
+            <div><label for="host">Host</label><input id="host" value="203.0.113.50"></div>
+            <div><label for="usuarioSip">Usuario</label><input id="usuarioSip" value="ext"></div>
+          </div>
+          <label for="codecs">Códecs</label><input id="codecs" value="alaw,g722">
+        </fieldset>
+      </div>
+      <div data-pieza="dns" hidden>
+        <fieldset>
+          <legend>DNS estático</legend>
+          <label for="dnsTexto">Nombres</label>
+          <textarea id="dnsTexto" spellcheck="false">pbx.lan 192.168.88.10</textarea>
+        </fieldset>
+      </div>
+      <div data-pieza="listas" hidden>
+        <fieldset>
+          <legend>Address-list</legend>
+          <label for="listasTexto">Direcciones</label>
+          <textarea id="listasTexto" spellcheck="false">192.168.88.10
 192.168.88.0/24</textarea>
-        <label class="check"><input id="copia" type="checkbox"> Copia diaria</label>
-        <div class="fila">
-          <div><label for="hora">Hora</label><input id="hora" value="03:00"></div>
-          <div><label for="destinoCopia">Destino</label><input id="destinoCopia" value="copias@ejemplo.test"></div>
-        </div>
-      </fieldset>
+        </fieldset>
+      </div>
+      <div data-pieza="copia" hidden>
+        <fieldset>
+          <legend>Copia diaria</legend>
+          <div class="fila">
+            <div><label for="hora">Hora</label><input id="hora" value="03:00"></div>
+            <div><label for="destinoCopia">Destino</label><input id="destinoCopia" value="copias@ejemplo.test"></div>
+          </div>
+        </fieldset>
+      </div>
       <button type="submit">Mostrar</button>
     </form>
     <div class="resultado" id="resultado" hidden>
       <pre id="fallos"></pre>
       <pre id="salida"></pre>
-      <p id="safe" class="aviso">Antes de pegarlo, activa Safe Mode. En la terminal, Ctrl+X. En Winbox y en la aplicación, el botón Safe Mode. Si algo falla, cierra la sesión sin quitar Safe Mode y los cambios se deshacen.</p>
     </div>
   </div>
   <script src="../router/router.js"></script>
@@ -283,7 +346,7 @@
   <script src="../solapes/solapes.js"></script>
   <script src="macro.js"></script>
   <script>
-    const campos = ["base", "dhcp", "masquerade", "masqAbierto", "fasttrack", "dstnat", "hairpin", "policy", "vlan", "bonding", "vrrp", "pcq", "netwatch", "ospf", "sip", "helperActivo", "dns", "listas", "copia"];
+    const campos = ["dhcp", "masquerade", "masqAbierto", "fasttrack", "dstnat", "hairpin", "policy", "vlan", "bonding", "vrrp", "pcq", "netwatch", "ospf", "sip", "helperActivo", "dns", "listas", "copia"];
     const serviciosPagina = ["telnet", "ftp", "www", "www-ssl", "ssh", "winbox", "api", "api-ssl"];
     function marcado(nombre) {
       const elegido = document.querySelector(`input[name="${nombre}"]:checked`);
@@ -299,8 +362,10 @@
           puerto: document.getElementById(`puerto-${nombre}`).value,
         };
       }
+      if (!datos.dstnat) datos.hairpin = false;
+      if (!datos.sip) datos.helperActivo = false;
       datos.salida = marcado("salida");
-      datos.vpn = marcado("vpn");
+      datos.vpn = document.getElementById("quiereVpn").checked ? marcado("vpn") : "ninguna";
       datos.protocolo = marcado("protocolo");
       datos.wan = datos.salida === "pppoe" ? document.getElementById("wanPppoe").value : document.getElementById("wan").value;
       for (const id of ["nombre", "red", "dns1", "dns2", "ntp1", "ntp2", "zona", "puerta", "usuarioPppoe", "cara1", "puerta1", "cara2", "puerta2", "lanLista", "puerto", "puertoInterno", "interna", "publica", "entrada", "origenPolicy", "puertaPolicy", "tablaPolicy", "bridge", "trunk", "acceso", "vlanId", "bondNombre", "bondCaras", "vrrpInterfaz", "vrid", "virtual", "ipA", "ipB", "prioridadA", "prioridadB", "bajada", "subida", "vigilaA", "vigilaB", "routerId", "ospfInterfaz", "tunA", "tunB", "lanB", "publicaA", "ovpnUsuario", "ovpnServidor", "ovpnLocal", "ovpnRemoto", "aExt", "bExt", "aInt", "bInt", "host", "usuarioSip", "codecs", "dnsTexto", "listasTexto", "hora", "destinoCopia"]) {
@@ -311,8 +376,15 @@
     function grupos() {
       const salida = marcado("salida");
       for (const nodo of document.querySelectorAll("[data-salida]")) nodo.hidden = nodo.dataset.salida !== salida;
-      const vpn = marcado("vpn");
+      const vpn = document.getElementById("quiereVpn").checked ? marcado("vpn") : "";
       for (const nodo of document.querySelectorAll("[data-vpn]")) nodo.hidden = nodo.dataset.vpn !== vpn;
+      const piezaDe = { publicar: "dstnat", vpn: "quiereVpn" };
+      for (const nodo of document.querySelectorAll("[data-pieza]")) {
+        const id = piezaDe[nodo.dataset.pieza] || nodo.dataset.pieza;
+        nodo.hidden = !document.getElementById(id).checked;
+      }
+      if (!document.getElementById("dstnat").checked) document.getElementById("hairpin").checked = false;
+      if (!document.getElementById("sip").checked) document.getElementById("helperActivo").checked = false;
       for (const nombre of serviciosPagina) {
         const activo = nombre === "winbox" || document.getElementById(`srv-${nombre}`).checked;
         document.getElementById(`puerto-${nombre}`).hidden = !activo;

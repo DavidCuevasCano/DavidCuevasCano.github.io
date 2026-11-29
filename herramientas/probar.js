@@ -934,8 +934,8 @@ assert.ok(macroMikrotik({
   masquerade: true,
   masqAbierto: true,
 }).fallos.some((fallo) => /masquerade/i.test(fallo)));
-assert.ok(macroSano.texto.includes("Ctrl+X"));
-assert.ok(macroSano.texto.includes("Safe Mode"));
+assert.ok(macroSano.texto.startsWith("# Antes de pegarlo, activa Safe Mode."));
+assert.ok(macroSano.texto.indexOf("Ctrl+X") < macroSano.texto.indexOf("/system identity"));
 
 const serviciosMacro = {
   telnet: { activo: false, puerto: "23" },

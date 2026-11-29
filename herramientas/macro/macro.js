@@ -303,9 +303,8 @@ function macroMikrotik(datos) {
   if (junto.includes("CAMBIA-ESTA-CLAVE") || junto.includes("PEGAR-PRIVADA")) {
     sumarMacro(avisos, "Hay claves de ejemplo. Se cambian en el router y no se dejan así.");
   }
-  const conSafe = junto
-    ? `${junto}\n\n# Antes de pegarlo, activa Safe Mode.\n# En la terminal, Ctrl+X. En Winbox y en la aplicación, el botón Safe Mode.\n# Si algo falla, cierra la sesión sin quitar Safe Mode y los cambios se deshacen.`
-    : "";
+  const avisoSafe = "# Antes de pegarlo, activa Safe Mode.\n# En la terminal, Ctrl+X. En Winbox y en la aplicación, el botón Safe Mode.\n# Si algo falla, cierra la sesión sin quitar Safe Mode y los cambios se deshacen.";
+  const conSafe = junto ? `${avisoSafe}\n\n${junto}` : "";
 
   return {
     error: "",
