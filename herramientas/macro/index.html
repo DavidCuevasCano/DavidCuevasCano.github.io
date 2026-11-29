@@ -51,6 +51,7 @@
       border: 1px solid var(--line);
       border-radius: 999px;
     }
+    fieldset .que { margin: 0.2rem 0 0.15rem; font-size: 0.92rem; }
   </style>
 </head>
 <body>
@@ -62,6 +63,7 @@
     <form id="formulario">
       <fieldset>
         <legend>Base</legend>
+        <p class="que">Da nombre al router, pone la hora y los DNS con los que resuelve. La LAN es su red: con el DHCP marcado, la puerta es la primera dirección útil y el resto se reparte a los equipos.</p>
         <div class="fila">
           <div><label for="nombre">Nombre</label><input id="nombre" value="Oficina"></div>
           <div><label for="red">LAN</label><input id="red" value="192.168.88.0/24"></div>
@@ -79,7 +81,7 @@
       </fieldset>
       <fieldset>
         <legend>Servicios IP</legend>
-        <p class="que">Winbox se queda encendido. Al marcar otro servicio aparece su puerto y se puede cambiar.</p>
+        <p class="que">Marca el servicio que quieres dejar escuchando y escribe su puerto. Queda limitado a la LAN. Winbox no se apaga. Si enciendes telnet o FTP, el fallo sale arriba del texto.</p>
         <div class="servicios">
           <div class="servicio"><label class="check"><input id="srv-telnet" type="checkbox"> telnet</label><input id="puerto-telnet" class="puerto" value="23" inputmode="numeric" hidden></div>
           <div class="servicio"><label class="check"><input id="srv-ftp" type="checkbox"> ftp</label><input id="puerto-ftp" class="puerto" value="21" inputmode="numeric" hidden></div>
@@ -93,6 +95,7 @@
       </fieldset>
       <fieldset>
         <legend>Salida</legend>
+        <p class="que">Elige cómo sale la LAN a internet y rellena solo lo que aparece: una puerta, el usuario PPPoE o dos WAN que se reparten las conexiones. El masquerade esconde la LAN detrás de esa salida. El fasttrack acelera lo ya establecido y deja sin efecto el PCC y la policy.</p>
         <div class="opciones">
           <label><input type="radio" name="salida" value="ninguna"> Sin salida</label>
           <label><input type="radio" name="salida" value="estatica" checked> Ruta estática</label>
@@ -128,6 +131,7 @@
       </fieldset>
       <fieldset>
         <legend>Añadir</legend>
+        <p class="que">Marca una pieza y debajo aparece su formulario. Lo que no marques no entra en el texto.</p>
         <div class="piezas">
           <label class="check"><input id="dstnat" type="checkbox"> Publicar un puerto</label>
           <label class="check"><input id="policy" type="checkbox"> Policy routing</label>
@@ -147,6 +151,7 @@
       <div data-pieza="publicar" hidden>
         <fieldset>
           <legend>Publicar un puerto</legend>
+          <p class="que">Indica el puerto público, el equipo de la LAN y la boca por la que entra. Desde fuera, esa petición llega al equipo. El hairpin permite abrir la misma IP pública desde dentro de la LAN.</p>
           <label class="check"><input id="hairpin" type="checkbox"> Hairpin, para llegar desde la LAN a la IP pública</label>
           <div class="opciones">
             <label><input type="radio" name="protocolo" value="tcp" checked> tcp</label>
@@ -166,6 +171,7 @@
       <div data-pieza="policy" hidden>
         <fieldset>
           <legend>Policy routing</legend>
+          <p class="que">Escribe la red que debe salir por otra puerta y el nombre de su tabla. El resto sigue por la ruta principal. Con PCC las dos se pisan y el fallo sale arriba.</p>
           <div class="fila">
             <div><label for="origenPolicy">Origen</label><input id="origenPolicy" value="192.168.89.0/24"></div>
             <div><label for="puertaPolicy">Puerta</label><input id="puertaPolicy" value="198.51.100.1"></div>
@@ -176,6 +182,7 @@
       <div data-pieza="vlan" hidden>
         <fieldset>
           <legend>VLAN</legend>
+          <p class="que">El trunk lleva las VLAN con etiqueta y el acceso entrega una sola, sin etiqueta. Usa bocas distintas y un id del 1 al 4094. Si filtras el bridge por el que entras, te puedes quedar fuera.</p>
           <div class="fila">
             <div><label for="bridge">Bridge</label><input id="bridge" value="bridge"></div>
             <div><label for="trunk">Trunk</label><input id="trunk" value="sfp1"></div>
@@ -189,6 +196,7 @@
       <div data-pieza="bonding" hidden>
         <fieldset>
           <legend>Bonding</legend>
+          <p class="que">Escribe dos o más bocas, separadas por coma. Salen como un enlace 802.3ad hacia el mismo equipo. Esas bocas no pueden ser la WAN ni el trunk.</p>
           <div class="fila">
             <div><label for="bondNombre">Nombre</label><input id="bondNombre" value="bond-lan"></div>
             <div><label for="bondCaras">Bocas</label><input id="bondCaras" value="ether3, ether4"></div>
@@ -198,6 +206,7 @@
       <div data-pieza="vrrp" hidden>
         <fieldset>
           <legend>VRRP</legend>
+          <p class="que">Dos routers comparten una IP virtual. El VRID y esa IP tienen que coincidir; cada router lleva su IP y una prioridad distinta, y manda la más alta. El texto trae el lado A y el lado B.</p>
           <div class="fila">
             <div><label for="vrrpInterfaz">Interfaz</label><input id="vrrpInterfaz" value="bridge"></div>
             <div><label for="vrid">VRID</label><input id="vrid" value="10"></div>
@@ -216,6 +225,7 @@
       <div data-pieza="pcq" hidden>
         <fieldset>
           <legend>Colas PCQ</legend>
+          <p class="que">Pon los Mbps de bajada y de subida del enlace. Se reparten entre las IP de la LAN que estén pasando tráfico.</p>
           <div class="fila">
             <div><label for="bajada">Bajada Mbps</label><input id="bajada" value="300"></div>
             <div><label for="subida">Subida Mbps</label><input id="subida" value="100"></div>
@@ -225,6 +235,7 @@
       <div data-pieza="netwatch" hidden>
         <fieldset>
           <legend>Netwatch</legend>
+          <p class="que">Dos puertas distintas. Cada 30 segundos las prueba y, si una no contesta, lo deja escrito en el log. No modifica las rutas.</p>
           <div class="fila">
             <div><label for="vigilaA">Puerta A</label><input id="vigilaA" value="203.0.113.1"></div>
             <div><label for="vigilaB">Puerta B</label><input id="vigilaB" value="198.51.100.1"></div>
@@ -234,6 +245,7 @@
       <div data-pieza="ospf" hidden>
         <fieldset>
           <legend>OSPF</legend>
+          <p class="que">El router-id identifica este equipo y la interfaz es por donde habla con los vecinos. Si también hay PCC, OSPF puede aprender otra salida y el reparto deja de ser el del PCC.</p>
           <div class="fila">
             <div><label for="routerId">Router-id</label><input id="routerId" value="10.255.0.1"></div>
             <div><label for="ospfInterfaz">Interfaz</label><input id="ospfInterfaz" value="ether5"></div>
@@ -243,6 +255,7 @@
       <div data-pieza="vpn" hidden>
         <fieldset>
           <legend>VPN</legend>
+          <p class="que">Elige un tipo y rellena sus datos. WireGuard trae los dos lados y las claves quedan como hueco. OpenVPN necesita el certificado del servidor ya creado en el router. L2TP lleva IPsec y la clave, también un hueco, tiene que ser la misma en los dos extremos.</p>
           <div class="opciones">
             <label><input type="radio" name="vpn" value="wireguard" checked> WireGuard</label>
             <label><input type="radio" name="vpn" value="openvpn"> OpenVPN</label>
@@ -281,6 +294,7 @@
       <div data-pieza="sip" hidden>
         <fieldset>
           <legend>Troncal SIP</legend>
+          <p class="que">Host del operador, usuario y códecs separados por coma. Deja el helper apagado: si lo enciendes, reescribe la señalización y la llamada deja de cuadrar.</p>
           <label class="check"><input id="helperActivo" type="checkbox"> Dejar el helper SIP activo</label>
           <div class="fila">
             <div><label for="host">Host</label><input id="host" value="203.0.113.50"></div>
@@ -292,6 +306,7 @@
       <div data-pieza="dns" hidden>
         <fieldset>
           <legend>DNS estático</legend>
+          <p class="que">Una línea por nombre: primero el nombre y luego la IP. Añade esos nombres y no enciende el DNS para la LAN.</p>
           <label for="dnsTexto">Nombres</label>
           <textarea id="dnsTexto" spellcheck="false">pbx.lan 192.168.88.10</textarea>
         </fieldset>
@@ -299,6 +314,7 @@
       <div data-pieza="listas" hidden>
         <fieldset>
           <legend>Address-list</legend>
+          <p class="que">Una dirección, una red o un rango por línea. Entran en la lista clientes, para usarla después en el firewall.</p>
           <label for="listasTexto">Direcciones</label>
           <textarea id="listasTexto" spellcheck="false">192.168.88.10
 192.168.88.0/24</textarea>
@@ -307,6 +323,7 @@
       <div data-pieza="copia" hidden>
         <fieldset>
           <legend>Copia diaria</legend>
+          <p class="que">Hora como 03:00 y un correo de destino. Cada día manda el backup. La clave que sale en el texto es un hueco y se cambia en el router.</p>
           <div class="fila">
             <div><label for="hora">Hora</label><input id="hora" value="03:00"></div>
             <div><label for="destinoCopia">Destino</label><input id="destinoCopia" value="copias@ejemplo.test"></div>
