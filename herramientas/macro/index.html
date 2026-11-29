@@ -32,17 +32,18 @@
       cursor: pointer;
     }
     .opciones input { width: auto; }
+    .servicios { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.45rem; }
     .servicio {
-      display: grid;
-      grid-template-columns: 9.5rem 1fr;
-      gap: 0.7rem;
-      align-items: end;
-      margin-top: 0.45rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin: 0;
+      padding: 0.28rem 0.55rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
     }
-    .servicio .check { margin: 0 0 0.55rem; }
-    @media (max-width: 700px) {
-      .servicio { grid-template-columns: 1fr; }
-    }
+    .servicio .check { margin: 0; }
+    .puerto { width: 4.6rem; padding: 0.22rem 0.45rem; }
   </style>
 </head>
 <body>
@@ -72,15 +73,17 @@
       </fieldset>
       <fieldset>
         <legend>Servicios IP</legend>
-        <p class="que">Winbox se queda encendido y limitado a la LAN. El puerto sí se puede cambiar. El resto se marca y lleva su puerto.</p>
-        <div class="servicio"><label class="check"><input id="srv-telnet" type="checkbox"> telnet</label><div><label for="puerto-telnet">Puerto</label><input id="puerto-telnet" value="23"></div></div>
-        <div class="servicio"><label class="check"><input id="srv-ftp" type="checkbox"> ftp</label><div><label for="puerto-ftp">Puerto</label><input id="puerto-ftp" value="21"></div></div>
-        <div class="servicio"><label class="check"><input id="srv-www" type="checkbox"> www</label><div><label for="puerto-www">Puerto</label><input id="puerto-www" value="80"></div></div>
-        <div class="servicio"><label class="check"><input id="srv-www-ssl" type="checkbox"> www-ssl</label><div><label for="puerto-www-ssl">Puerto</label><input id="puerto-www-ssl" value="443"></div></div>
-        <div class="servicio"><label class="check"><input id="srv-ssh" type="checkbox" checked> ssh</label><div><label for="puerto-ssh">Puerto</label><input id="puerto-ssh" value="22"></div></div>
-        <div class="servicio"><label class="check"><input id="srv-winbox" type="checkbox" checked disabled> winbox</label><div><label for="puerto-winbox">Puerto</label><input id="puerto-winbox" value="8291"></div></div>
-        <div class="servicio"><label class="check"><input id="srv-api" type="checkbox"> api</label><div><label for="puerto-api">Puerto</label><input id="puerto-api" value="8728"></div></div>
-        <div class="servicio"><label class="check"><input id="srv-api-ssl" type="checkbox"> api-ssl</label><div><label for="puerto-api-ssl">Puerto</label><input id="puerto-api-ssl" value="8729"></div></div>
+        <p class="que">Winbox se queda encendido. Al marcar otro servicio aparece su puerto y se puede cambiar.</p>
+        <div class="servicios">
+          <div class="servicio"><label class="check"><input id="srv-telnet" type="checkbox"> telnet</label><input id="puerto-telnet" class="puerto" value="23" inputmode="numeric" hidden></div>
+          <div class="servicio"><label class="check"><input id="srv-ftp" type="checkbox"> ftp</label><input id="puerto-ftp" class="puerto" value="21" inputmode="numeric" hidden></div>
+          <div class="servicio"><label class="check"><input id="srv-www" type="checkbox"> www</label><input id="puerto-www" class="puerto" value="80" inputmode="numeric" hidden></div>
+          <div class="servicio"><label class="check"><input id="srv-www-ssl" type="checkbox"> www-ssl</label><input id="puerto-www-ssl" class="puerto" value="443" inputmode="numeric" hidden></div>
+          <div class="servicio"><label class="check"><input id="srv-ssh" type="checkbox" checked> ssh</label><input id="puerto-ssh" class="puerto" value="22" inputmode="numeric"></div>
+          <div class="servicio"><label class="check"><input id="srv-winbox" type="checkbox" checked disabled> winbox</label><input id="puerto-winbox" class="puerto" value="8291" inputmode="numeric"></div>
+          <div class="servicio"><label class="check"><input id="srv-api" type="checkbox"> api</label><input id="puerto-api" class="puerto" value="8728" inputmode="numeric" hidden></div>
+          <div class="servicio"><label class="check"><input id="srv-api-ssl" type="checkbox"> api-ssl</label><input id="puerto-api-ssl" class="puerto" value="8729" inputmode="numeric" hidden></div>
+        </div>
       </fieldset>
       <fieldset>
         <legend>Salida</legend>
@@ -310,6 +313,10 @@
       for (const nodo of document.querySelectorAll("[data-salida]")) nodo.hidden = nodo.dataset.salida !== salida;
       const vpn = marcado("vpn");
       for (const nodo of document.querySelectorAll("[data-vpn]")) nodo.hidden = nodo.dataset.vpn !== vpn;
+      for (const nombre of serviciosPagina) {
+        const activo = nombre === "winbox" || document.getElementById(`srv-${nombre}`).checked;
+        document.getElementById(`puerto-${nombre}`).hidden = !activo;
+      }
     }
     let visible = false;
     function pintar() {
