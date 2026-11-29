@@ -32,6 +32,17 @@
       cursor: pointer;
     }
     .opciones input { width: auto; }
+    .servicio {
+      display: grid;
+      grid-template-columns: 9.5rem 1fr;
+      gap: 0.7rem;
+      align-items: end;
+      margin-top: 0.45rem;
+    }
+    .servicio .check { margin: 0 0 0.55rem; }
+    @media (max-width: 700px) {
+      .servicio { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -57,8 +68,19 @@
           <div><label for="ntp2">NTP 2</label><input id="ntp2" value="time.cloudflare.com"></div>
         </div>
         <label for="zona">Zona</label><input id="zona" value="Europe/Madrid">
-        <label class="check"><input id="api" type="checkbox"> Dejar la API abierta hacia la LAN</label>
         <label class="check"><input id="dhcp" type="checkbox" checked> Pool DHCP de esa LAN</label>
+      </fieldset>
+      <fieldset>
+        <legend>Servicios IP</legend>
+        <p class="que">Winbox se queda encendido y limitado a la LAN. El puerto sí se puede cambiar. El resto se marca y lleva su puerto.</p>
+        <div class="servicio"><label class="check"><input id="srv-telnet" type="checkbox"> telnet</label><div><label for="puerto-telnet">Puerto</label><input id="puerto-telnet" value="23"></div></div>
+        <div class="servicio"><label class="check"><input id="srv-ftp" type="checkbox"> ftp</label><div><label for="puerto-ftp">Puerto</label><input id="puerto-ftp" value="21"></div></div>
+        <div class="servicio"><label class="check"><input id="srv-www" type="checkbox"> www</label><div><label for="puerto-www">Puerto</label><input id="puerto-www" value="80"></div></div>
+        <div class="servicio"><label class="check"><input id="srv-www-ssl" type="checkbox"> www-ssl</label><div><label for="puerto-www-ssl">Puerto</label><input id="puerto-www-ssl" value="443"></div></div>
+        <div class="servicio"><label class="check"><input id="srv-ssh" type="checkbox" checked> ssh</label><div><label for="puerto-ssh">Puerto</label><input id="puerto-ssh" value="22"></div></div>
+        <div class="servicio"><label class="check"><input id="srv-winbox" type="checkbox" checked disabled> winbox</label><div><label for="puerto-winbox">Puerto</label><input id="puerto-winbox" value="8291"></div></div>
+        <div class="servicio"><label class="check"><input id="srv-api" type="checkbox"> api</label><div><label for="puerto-api">Puerto</label><input id="puerto-api" value="8728"></div></div>
+        <div class="servicio"><label class="check"><input id="srv-api-ssl" type="checkbox"> api-ssl</label><div><label for="puerto-api-ssl">Puerto</label><input id="puerto-api-ssl" value="8729"></div></div>
       </fieldset>
       <fieldset>
         <legend>Salida</legend>
@@ -229,6 +251,7 @@
     <div class="resultado" id="resultado" hidden>
       <pre id="fallos"></pre>
       <pre id="salida"></pre>
+      <p id="safe" class="aviso">Antes de pegarlo, activa Safe Mode. En la terminal, Ctrl+X. En Winbox y en la aplicación, el botón Safe Mode. Si algo falla, cierra la sesión sin quitar Safe Mode y los cambios se deshacen.</p>
     </div>
   </div>
   <script src="../router/router.js"></script>
@@ -257,7 +280,8 @@
   <script src="../solapes/solapes.js"></script>
   <script src="macro.js"></script>
   <script>
-    const campos = ["base", "api", "dhcp", "masquerade", "masqAbierto", "fasttrack", "dstnat", "hairpin", "policy", "vlan", "bonding", "vrrp", "pcq", "netwatch", "ospf", "sip", "helperActivo", "dns", "listas", "copia"];
+    const campos = ["base", "dhcp", "masquerade", "masqAbierto", "fasttrack", "dstnat", "hairpin", "policy", "vlan", "bonding", "vrrp", "pcq", "netwatch", "ospf", "sip", "helperActivo", "dns", "listas", "copia"];
+    const serviciosPagina = ["telnet", "ftp", "www", "www-ssl", "ssh", "winbox", "api", "api-ssl"];
     function marcado(nombre) {
       const elegido = document.querySelector(`input[name="${nombre}"]:checked`);
       return elegido ? elegido.value : "";
@@ -265,6 +289,13 @@
     function leer() {
       const datos = {};
       for (const id of campos) datos[id] = document.getElementById(id).checked;
+      datos.servicios = {};
+      for (const nombre of serviciosPagina) {
+        datos.servicios[nombre] = {
+          activo: nombre === "winbox" ? true : document.getElementById(`srv-${nombre}`).checked,
+          puerto: document.getElementById(`puerto-${nombre}`).value,
+        };
+      }
       datos.salida = marcado("salida");
       datos.vpn = marcado("vpn");
       datos.protocolo = marcado("protocolo");

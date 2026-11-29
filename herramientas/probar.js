@@ -934,6 +934,60 @@ assert.ok(macroMikrotik({
   masquerade: true,
   masqAbierto: true,
 }).fallos.some((fallo) => /masquerade/i.test(fallo)));
+assert.ok(macroSano.texto.includes("Ctrl+X"));
+assert.ok(macroSano.texto.includes("Safe Mode"));
+
+const serviciosMacro = {
+  telnet: { activo: false, puerto: "23" },
+  ftp: { activo: false, puerto: "21" },
+  www: { activo: false, puerto: "80" },
+  "www-ssl": { activo: false, puerto: "443" },
+  ssh: { activo: true, puerto: "22" },
+  winbox: { activo: false, puerto: "8291" },
+  api: { activo: false, puerto: "8728" },
+  "api-ssl": { activo: false, puerto: "8729" },
+};
+const macroServicios = macroMikrotik({
+  base: true,
+  nombre: "Oficina",
+  red: "192.168.88.0/24",
+  dns1: "1.1.1.1",
+  dns2: "9.9.9.9",
+  ntp1: "pool.ntp.org",
+  ntp2: "time.cloudflare.com",
+  zona: "Europe/Madrid",
+  salida: "ninguna",
+  servicios: serviciosMacro,
+});
+assert.deepStrictEqual(macroServicios.fallos, []);
+assert.ok(macroServicios.texto.includes("set winbox address=192.168.88.0/24 port=8291 disabled=no"));
+assert.ok(macroServicios.texto.includes("set ssh address=192.168.88.0/24 port=22 disabled=no"));
+assert.ok(macroServicios.texto.includes("set telnet disabled=yes"));
+assert.ok(macroServicios.texto.includes("set api disabled=yes"));
+const telnetAbierto = macroMikrotik({
+  base: true,
+  nombre: "Oficina",
+  red: "192.168.88.0/24",
+  dns1: "1.1.1.1",
+  dns2: "9.9.9.9",
+  ntp1: "pool.ntp.org",
+  ntp2: "time.cloudflare.com",
+  salida: "ninguna",
+  servicios: { ...serviciosMacro, telnet: { activo: true, puerto: "23" }, ssh: { activo: true, puerto: "23" } },
+});
+assert.ok(telnetAbierto.fallos.some((fallo) => /telnet sigue encendido/i.test(fallo)));
+assert.ok(telnetAbierto.fallos.some((fallo) => /puerto 23/i.test(fallo)));
+assert.ok(macroMikrotik({
+  base: true,
+  nombre: "Oficina",
+  red: "192.168.88.0/24",
+  dns1: "1.1.1.1",
+  dns2: "9.9.9.9",
+  ntp1: "pool.ntp.org",
+  ntp2: "time.cloudflare.com",
+  salida: "ninguna",
+  servicios: { ...serviciosMacro, ssh: { activo: true, puerto: "99999" } },
+}).fallos.some((fallo) => /puerto de ssh/i.test(fallo)));
 
 const portada = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 assert.ok(portada.includes('href="herramientas/"'));

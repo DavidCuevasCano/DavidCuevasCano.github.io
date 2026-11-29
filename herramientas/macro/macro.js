@@ -12,6 +12,58 @@ function nombreMacro(texto) {
   return /^[A-Za-z][\w.-]{0,30}$/.test(String(texto || "").trim());
 }
 
+const SERVICIOS_MACRO = [
+  ["telnet", 23],
+  ["ftp", 21],
+  ["www", 80],
+  ["www-ssl", 443],
+  ["ssh", 22],
+  ["winbox", 8291],
+  ["api", 8728],
+  ["api-ssl", 8729],
+];
+
+function bloqueServicios(pedido, red) {
+  const lista = pedido.servicios;
+  if (!lista) return null;
+  const lineas = ["/ip service"];
+  const fallos = [];
+  const usados = {};
+  let sinRed = false;
+  for (const [nombre, defecto] of SERVICIOS_MACRO) {
+    const dato = lista[nombre] || {};
+    const activo = nombre === "winbox" ? true : !!dato.activo;
+    if (!activo) {
+      lineas.push(`set ${nombre} disabled=yes`);
+      continue;
+    }
+    const puertoTxt = String(dato.puerto == null || String(dato.puerto).trim() === "" ? defecto : dato.puerto).trim();
+    if (!/^\d+$/.test(puertoTxt) || Number(puertoTxt) < 1 || Number(puertoTxt) > 65535) {
+      sumarMacro(fallos, `El puerto de ${nombre} tiene que estar entre 1 y 65535.`);
+      continue;
+    }
+    if (usados[puertoTxt]) sumarMacro(fallos, `${nombre} y ${usados[puertoTxt]} usan el puerto ${puertoTxt}.`);
+    usados[puertoTxt] = nombre;
+    if (!red) {
+      if (!sinRed) sumarMacro(fallos, "Los servicios activos necesitan la red de administración, como 192.168.88.0/24.");
+      sinRed = true;
+      continue;
+    }
+    lineas.push(`set ${nombre} address=${red} port=${puertoTxt} disabled=no`);
+    if (nombre === "telnet" || nombre === "ftp") sumarMacro(fallos, `${nombre} sigue encendido. Conviene dejarlo cerrado.`);
+  }
+  return { texto: lineas.join("\n"), fallos };
+}
+
+function sustituirServicios(texto, bloque) {
+  const lineas = texto.split("\n");
+  const inicio = lineas.indexOf("/ip service");
+  if (inicio < 0) return `${texto}\n\n${bloque}`;
+  let fin = inicio + 1;
+  while (fin < lineas.length && !lineas[fin].startsWith("/")) fin += 1;
+  return [...lineas.slice(0, inicio), ...bloque.split("\n"), ...lineas.slice(fin)].join("\n");
+}
+
 function macroMikrotik(datos) {
   const pedido = datos || {};
   const fallos = [];
@@ -39,11 +91,18 @@ function macroMikrotik(datos) {
       ntp1: pedido.ntp1,
       ntp2: pedido.ntp2,
       zona: pedido.zona || "Europe/Madrid",
-      api: pedido.api,
+      api: pedido.servicios ? false : pedido.api,
     }));
   }
   const lan = typeof redRouter === "function" ? redRouter(pedido.red) : "";
   if (lan) redes.push(lan);
+  const servicios = bloqueServicios(pedido, lan);
+  if (servicios) {
+    for (const fallo of servicios.fallos) sumarMacro(fallos, fallo);
+    const previo = trozos.length ? trozos[trozos.length - 1] : "";
+    if (previo.includes("/ip service")) trozos[trozos.length - 1] = sustituirServicios(previo, servicios.texto);
+    else trozos.push(["# RouterOS v7. No está aplicado.", servicios.texto].join("\n"));
+  }
 
   if (pedido.dhcp) meter("DHCP", poolDhcp(pedido.red, pedido.pool || "lan"));
 
@@ -244,12 +303,15 @@ function macroMikrotik(datos) {
   if (junto.includes("CAMBIA-ESTA-CLAVE") || junto.includes("PEGAR-PRIVADA")) {
     sumarMacro(avisos, "Hay claves de ejemplo. Se cambian en el router y no se dejan así.");
   }
+  const conSafe = junto
+    ? `${junto}\n\n# Antes de pegarlo, activa Safe Mode.\n# En la terminal, Ctrl+X. En Winbox y en la aplicación, el botón Safe Mode.\n# Si algo falla, cierra la sesión sin quitar Safe Mode y los cambios se deshacen.`
+    : "";
 
   return {
     error: "",
     fallos,
     avisos,
-    texto: junto,
+    texto: conSafe,
     aviso: fallos.join("\n"),
   };
 }
