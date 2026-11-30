@@ -999,6 +999,10 @@ assert.ok(indice.includes("Esqueletos y lecturas de RouterOS v7"));
 assert.ok(indice.includes("No se conecta a ningún equipo."));
 assert.ok(indice.includes('id="busca"'));
 assert.ok(indice.includes('href="guia/"'));
+assert.ok(indice.includes("/^[a-z0-9-]+\\/$/"));
+const vistaLanding = fs.readFileSync(path.join(__dirname, "landing", "index.html"), "utf8");
+assert.ok(vistaLanding.includes("<iframe") && vistaLanding.includes("sandbox"));
+assert.ok(vistaLanding.includes("&lt;"));
 const guia = fs.readFileSync(path.join(__dirname, "guia", "index.html"), "utf8");
 assert.ok(guia.includes("No está aplicado"));
 for (const seccion of JSON.parse(fs.readFileSync(path.join(__dirname, "catalogo.json"), "utf8")).secciones) {

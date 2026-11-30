@@ -177,7 +177,8 @@
     }
     function destino(href) {
       const limpia = String(href || "").replace(/^\//, "");
-      return limpia.startsWith("herramientas/") ? limpia.slice("herramientas/".length) : limpia;
+      const relativa = limpia.startsWith("herramientas/") ? limpia.slice("herramientas/".length) : limpia;
+      return /^[a-z0-9-]+\/$/.test(relativa) ? relativa : "#";
     }
     let fichas = [];
     function aplicar() {

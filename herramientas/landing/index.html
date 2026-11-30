@@ -153,7 +153,7 @@
       <button type="submit">Ver la página</button>
       <button type="button" class="secundario" id="bajar">Descargar HTML</button>
     </form>
-    <div class="resultado"><iframe id="vista" title="Vista previa de la landing"></iframe></div>
+    <div class="resultado"><iframe id="vista" title="Vista previa de la landing" sandbox></iframe></div>
   </div>
   <script src="landing.js?v=6"></script>
   <script>
@@ -191,7 +191,8 @@
       if (evento) evento.preventDefault();
       const dato = leer();
       if (dato.error) {
-        document.getElementById("vista").srcdoc = "<p style='font-family:sans-serif'>" + dato.error + "</p>";
+        const aviso = String(dato.error).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        document.getElementById("vista").srcdoc = "<p style='font-family:sans-serif'>" + aviso + "</p>";
         ultimo = "";
         return;
       }
